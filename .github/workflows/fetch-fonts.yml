@@ -9,16 +9,12 @@ jobs:
       - name: Try to fetch Layla Thuluth
         run: |
           mkdir out; cd out
-          for u in \
-            "https://fontlibrary.org/assets/downloads/layla-thuluth/layla-thuluth.zip" \
-            "https://fontlibrary.org/en/font/layla-thuluth" \
-            "https://sites.google.com/site/mohammedisam2000/layla-fonts" ; do
-            n=$(echo "$u" | tr '/:' '__'); curl -sL -m 60 -A "Mozilla/5.0" "$u" -o "$n" ; echo "$u $(stat -c%s "$n")"
+          curl -sL -m 60 -A "Mozilla/5.0" "https://fontlibrary.org/face/layla-thuluth" -o face.css; head -c 1500 face.css > face_head.txt
+          for u in $(grep -oE "url\(['\"]?[^)'\"]+" face.css | sed "s/url(['\"]\?//" | sort -u); do
+            case "$u" in //*) u="https:$u";; /*) u="https://fontlibrary.org$u";; esac
+            n=$(echo "$u" | tr '/:?&=' '_____' | tail -c 80); curl -sL -m 60 -A "Mozilla/5.0" "$u" -o "$n"; echo "$u $(stat -c%s "$n") $(file -b "$n")" >> got.txt
           done
-          # fedora source package route
-          sudo apt-get update -qq >/dev/null 2>&1; apt-cache search layla | head -5 > apt_layla.txt; apt-cache search arabic | grep -i font | head -40 >> apt_layla.txt
-          grep -o 'href="[^"]*\.\(zip\|ttf\)"' *fontlibrary* | head -10 > links.txt || true
-          cat links.txt apt_layla.txt
+          cat got.txt face_head.txt
       - name: Publish
         run: |
           cd out; git init -q; git checkout -q -b font-probe
