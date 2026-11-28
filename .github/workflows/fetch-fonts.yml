@@ -1,0 +1,27 @@
+name: fetch-fonts
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Try to fetch Layla Thuluth
+        run: |
+          mkdir out; cd out
+          for u in \
+            "https://fontlibrary.org/assets/downloads/layla-thuluth/layla-thuluth.zip" \
+            "https://fontlibrary.org/en/font/layla-thuluth" \
+            "https://sites.google.com/site/mohammedisam2000/layla-fonts" ; do
+            n=$(echo "$u" | tr '/:' '__'); curl -sL -m 60 -A "Mozilla/5.0" "$u" -o "$n" ; echo "$u $(stat -c%s "$n")"
+          done
+          # fedora source package route
+          sudo apt-get update -qq >/dev/null 2>&1; apt-cache search layla | head -5 > apt_layla.txt; apt-cache search arabic | grep -i font | head -40 >> apt_layla.txt
+          grep -o 'href="[^"]*\.\(zip\|ttf\)"' *fontlibrary* | head -10 > links.txt || true
+          cat links.txt apt_layla.txt
+      - name: Publish
+        run: |
+          cd out; git init -q; git checkout -q -b font-probe
+          git config user.name ci; git config user.email ci@example.com
+          git add -A; git commit -qm probe
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" font-probe
