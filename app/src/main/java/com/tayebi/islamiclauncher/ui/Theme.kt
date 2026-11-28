@@ -74,25 +74,17 @@ private fun vf(res: Int): FontFamily = FontFamily(
 )
 
 object Fonts {
-    val Tajawal = FontFamily(
-        Font(R.font.tajawal_medium, FontWeight.Normal),
-        Font(R.font.tajawal_medium, FontWeight.Medium),
-        Font(R.font.tajawal_bold, FontWeight.Bold),
-        Font(R.font.tajawal_bold, FontWeight.SemiBold)
-    )
-    val Quran = FontFamily(Font(R.font.amiri_regular, FontWeight.Normal), Font(R.font.amiri_regular, FontWeight.Medium))
     val Naskh = vf(R.font.noto_naskh)
-    val Kufi = vf(R.font.noto_kufi)
-    val ReemKufi = vf(R.font.reem_kufi)
-    val Messiri = vf(R.font.el_messiri)
-    val Cairo = vf(R.font.cairo)
+    val Quran = FontFamily(Font(R.font.amiri_regular, FontWeight.Normal), Font(R.font.amiri_regular, FontWeight.Medium), Font(R.font.amiri_regular, FontWeight.Bold), Font(R.font.amiri_regular, FontWeight.SemiBold))
+    val Thuluth = FontFamily(Font(R.font.layla_thuluth, FontWeight.Normal), Font(R.font.layla_thuluth, FontWeight.Medium), Font(R.font.layla_thuluth, FontWeight.Bold), Font(R.font.layla_thuluth, FontWeight.SemiBold))
+    val Maghribi = FontFamily(Font(R.font.bouazzi_maghribi, FontWeight.Normal), Font(R.font.bouazzi_maghribi, FontWeight.Medium), Font(R.font.bouazzi_maghribi, FontWeight.Bold), Font(R.font.bouazzi_maghribi, FontWeight.SemiBold))
 
     /** Index = value of the "font" setting. 0 (Naskh) is the default. */
-    val all: List<FontFamily> by lazy { listOf(Naskh, Kufi, ReemKufi, Messiri, Tajawal, Cairo, Quran) }
-    const val COUNT = 7
+    val all: List<FontFamily> by lazy { listOf(Naskh, Quran, Thuluth, Maghribi) }
+    const val COUNT = 4
 }
 
-val LocalFont = compositionLocalOf<FontFamily> { Fonts.Tajawal }
+val LocalFont = compositionLocalOf<FontFamily> { Fonts.Naskh }
 
 @Composable
 fun T(

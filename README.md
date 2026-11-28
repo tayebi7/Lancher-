@@ -32,7 +32,7 @@ An Islamic launcher for Android TV / Google TV box. Kotlin + Jetpack Compose, mi
 Aladhan · Open-Meteo · BigDataCloud · Quran.com v4 · fawazahmed0/hadith-api · mp3quran.net · radio-browser.info
 
 ## الخطوط والتراخيص / Fonts & licenses
-Noto Naskh Arabic، Noto Kufi Arabic، Reem Kufi، El Messiri، Tajawal، Cairo، Amiri — رخصة SIL OFL 1.1 (انظر مجلد `licenses/`).
+Noto Naskh Arabic، Amiri، Layla Thuluth، Bouazzi Maghribi — رخصة SIL OFL 1.1 (انظر مجلد `licenses/`).
 
 ## المطوّر / Developer
 **Tayebi Abdelghani** — 🇩🇿 Algeria — tayebi02@gmail.com
