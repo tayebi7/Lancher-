@@ -23,6 +23,38 @@ object Http {
         }
     }
 
+    /** Plain-text GET (M3U playlists, RSS feeds). */
+    fun getText(url: String, timeoutMs: Int = 25000): String {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = timeoutMs
+        c.readTimeout = timeoutMs
+        c.instanceFollowRedirects = true
+        c.setRequestProperty("User-Agent", UA)
+        c.setRequestProperty("Accept", "*/*")
+        try {
+            if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
+            return c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        } finally {
+            c.disconnect()
+        }
+    }
+
+    /** Fetch a picture without caching (camera snapshots). Supports user:pass@host basic auth. */
+    fun fetchBytes(url: String, timeoutMs: Int = 8000): ByteArray {
+        val u = URL(url)
+        val c = u.openConnection() as HttpURLConnection
+        c.connectTimeout = timeoutMs
+        c.readTimeout = timeoutMs
+        c.setRequestProperty("User-Agent", UA)
+        u.userInfo?.let { c.setRequestProperty("Authorization", "Basic " + android.util.Base64.encodeToString(it.toByteArray(), android.util.Base64.NO_WRAP)) }
+        try {
+            if (c.responseCode !in 200..299) throw IOException("HTTP ${c.responseCode}")
+            return c.inputStream.use { it.readBytes() }
+        } finally {
+            c.disconnect()
+        }
+    }
+
     fun download(url: String, dest: File, onProgress: (Int) -> Unit = {}) {
         dest.parentFile?.mkdirs()
         val tmp = File(dest.parentFile, dest.name + ".part")

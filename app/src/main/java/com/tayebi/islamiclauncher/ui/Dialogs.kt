@@ -111,7 +111,7 @@ fun TextInput(value: String, onValue: (String) -> Unit, hint: String, modifier: 
     )
 }
 
-private fun Modifier.focusRequesterCompat(r: FocusRequester): Modifier = this.then(focusRequester(r))
+internal fun Modifier.focusRequesterCompat(r: FocusRequester): Modifier = this.then(focusRequester(r))
 
 @Composable
 fun ChoiceDialog(title: String, options: List<Pair<String, String>>, selected: String?, onPick: (String) -> Unit, onDismiss: () -> Unit) {

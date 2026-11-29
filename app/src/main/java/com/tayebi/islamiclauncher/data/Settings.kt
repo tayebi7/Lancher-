@@ -85,6 +85,10 @@ class Settings(ctx: Context) {
     val lastSurah = IntPref(sp, "last_surah", 0)
     val lastAyah = IntPref(sp, "last_ayah", 0)
 
+    // Dhikr popup in the middle of the screen
+    val dhikrPopupOn = BoolPref(sp, "dhikr_popup", true)
+    val dhikrEvery = IntPref(sp, "dhikr_every", 10)
+
     // Hadith
     val hadithFavs = StrPref(sp, "hadith_favs", "[]")
 

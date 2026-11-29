@@ -38,7 +38,7 @@ fun RemoteImage(url: String, modifier: Modifier, fit: ContentScale = ContentScal
 }
 
 @Composable
-private fun Tabs(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
+fun Tabs(labels: List<String>, selected: Int, onPick: (Int) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(12.u), modifier = Modifier.fillMaxWidth()) {
         itemsIndexed(labels) { i, l ->
             FocusBox(Modifier.height(64.u), shape = RoundedCornerShape(32.u),

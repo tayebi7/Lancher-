@@ -60,6 +60,16 @@ class MainActivity : ComponentActivity() {
         setContent { LauncherApp(engine, this) }
     }
 
+    /** الأذان يُوقف بأي زر من الريموت دون إيقاف البث الجاري. */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        val e = engine
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && (e.audio.adhanPlaying || e.adhanBanner != null)) {
+            e.stopAdhan()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     override fun onDestroy() {
         if (::engine.isInitialized) engine.pickImageLauncher = null
         super.onDestroy()

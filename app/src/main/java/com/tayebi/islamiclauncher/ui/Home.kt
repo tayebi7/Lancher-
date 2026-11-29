@@ -53,35 +53,45 @@ fun fmtCountdown(sec: Long): String {
     return String.format(Locale.US, "%02d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60)
 }
 
+private class SideItem(val sc: Screen?, val icon: String, val key: String, val action: (() -> Unit)? = null)
+
 @Composable
 fun Sidebar(e: Engine) {
     val items = listOf(
-        Triple(Screen.Home, "🏠", "home"),
-        Triple(Screen.Apps, "▦", "apps"),
-        Triple(Screen.Scores, "⚽", "scores"),
-        Triple(Screen.News, "📰", "news"),
-        Triple(Screen.Currency, "💱", "currency"),
-        Triple(Screen.Radio, "📻", "radio"),
-        Triple(Screen.Favorites, "⭐", "favorites"),
-        Triple(Screen.Settings, "⚙️", "settings")
+        SideItem(Screen.Home, "🏠", "home"),
+        SideItem(Screen.Apps, "▦", "apps"),
+        SideItem(Screen.Weather, "⛅", "weather"),
+        SideItem(Screen.Radio, "📻", "radio"),
+        SideItem(Screen.Currency, "💱", "currency"),
+        SideItem(Screen.Channels, "📺", "channels"),
+        SideItem(Screen.Podcast, "🎙", "podcast"),
+        SideItem(Screen.Cameras, "📷", "cameras"),
+        SideItem(Screen.Alarm, "⏰", "alarm"),
+        SideItem(Screen.News, "📰", "news"),
+        SideItem(null, "⚽", "scores365") { e.open365() },
+        SideItem(Screen.Favorites, "⭐", "favorites"),
+        SideItem(Screen.Settings, "⚙️", "settings"),
+        SideItem(Screen.About, "ℹ️", "about")
     )
-    Column(
-        Modifier.width(210.u).fillMaxHeight().padding(top = 92.u, bottom = 70.u, start = 14.u, end = 14.u),
-        verticalArrangement = Arrangement.spacedBy(10.u)
+    androidx.compose.foundation.lazy.LazyColumn(
+        Modifier.width(210.u).fillMaxHeight(),
+        contentPadding = PaddingValues(top = 80.u, bottom = 70.u, start = 14.u, end = 14.u),
+        verticalArrangement = Arrangement.spacedBy(8.u)
     ) {
-        for ((sc, icon, key) in items) {
-            val sel = e.screen == sc
+        items(items.size) { idx ->
+            val it = items[idx]
+            val sel = it.sc != null && e.screen == it.sc
             FocusBox(
-                Modifier.weight(1f).fillMaxWidth(),
-                shape = RoundedCornerShape(26.u),
+                Modifier.fillMaxWidth().height(82.u),
+                shape = RoundedCornerShape(24.u),
                 bg = if (sel) C.Gold.copy(alpha = 0.92f) else Color(0x99081A3C),
                 focusBg = if (sel) C.GoldSoft else C.PanelFocus,
                 focusScale = 1.04f,
-                onClick = { e.go(sc) }
+                onClick = { if (it.action != null) it.action.invoke() else e.go(it.sc!!) }
             ) {
                 Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    T(icon, 32, if (sel) C.Navy else C.GoldSoft)
-                    T(s(key), 19, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 2)
+                    T(it.icon, 28, if (sel) C.Navy else C.GoldSoft)
+                    T(s(it.key), 18, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
                 }
             }
         }
@@ -109,9 +119,11 @@ fun TopBar(e: Engine) {
         Box(Modifier.width(2.u).height(70.u).background(C.Gold.copy(alpha = 0.6f)))
         Spacer(Modifier.width(24.u))
         Clock(e)
+        Spacer(Modifier.width(14.u))
+        FocusBox(Modifier.size(64.u), shape = RoundedCornerShape(32.u), onClick = { e.go(Screen.Alarm) }) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("⏰", 34, if (e.alarms.list.any { it.enabled }) C.Gold else C.White) }
+        }
         Spacer(Modifier.weight(1f))
-        WeatherChip(e)
-        Spacer(Modifier.width(18.u))
         FocusBox(
             Modifier.height(64.u).width(300.u),
             shape = RoundedCornerShape(32.u),
@@ -282,16 +294,17 @@ fun AppTile(app: AppInfo, modifier: Modifier, requester: FocusRequester? = null,
 
 @Composable
 fun AppsRow(e: Engine, firstFocus: FocusRequester) {
-    val favs = e.favApps().take(7)
+    val favs = e.homeApps()
     // Keep the tile order left-to-right regardless of the UI language direction.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(Modifier.fillMaxWidth().height(150.u), horizontalArrangement = Arrangement.spacedBy(16.u)) {
+        Row(Modifier.fillMaxWidth().height(130.u), horizontalArrangement = Arrangement.spacedBy(16.u)) {
             favs.forEachIndexed { i, a ->
+                val st = a.pkg in SMARTTUBE
                 AppTile(
                     a, Modifier.weight(1f).fillMaxHeight(),
                     requester = if (i == 0) firstFocus else null,
-                    onLong = { e.dlg = Dlg.AppMenu(a, true) },
-                    onClick = { e.launch(a) }
+                    onLong = if (st) null else ({ e.dlg = Dlg.AppMenu(a, true) }),
+                    onClick = { if (st) e.openSmartTube() else e.launch(a) }
                 )
             }
             repeat(7 - favs.size) { Spacer(Modifier.weight(1f)) }
@@ -317,23 +330,23 @@ fun FeatureCard(title: String, sub: String, icon: String, brush: Brush, modifier
 
 @Composable
 fun BottomCards(e: Engine) {
+    val quranBrush = Brush.horizontalGradient(listOf(Color(0xE60A3D31), Color(0xE6071A3E)))
     val hadithBrush = Brush.horizontalGradient(listOf(Color(0xE6341A5E), Color(0xE6071A3E)))
-    val adhkarBrush = Brush.horizontalGradient(listOf(Color(0xE65A3A0E), Color(0xE6071A3E)))
-    Row(Modifier.fillMaxWidth().height(140.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
+    val langBrush = Brush.horizontalGradient(listOf(Color(0xE6143F66), Color(0xE6071A3E)))
+    Row(Modifier.fillMaxWidth().height(100.u), horizontalArrangement = Arrangement.spacedBy(16.u)) {
+        FeatureCard(s("quran"), s("read_listen"), "📖", quranBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Quran) }
         FeatureCard(s("hadith"), s("read_search"), "📜", hadithBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Hadith) }
-        FeatureCard(s("adhkar"), s("adhkar_sub"), "📿", adhkarBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Adhkar) }
+        FeatureCard(s("languages"), s("languages_short"), "🌍", langBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Languages) }
     }
 }
 
 @Composable
-fun VerticalCard(title: String, sub: String, icon: String, brush: Brush, modifier: Modifier, onClick: () -> Unit) {
-    FocusBox(modifier, shape = RoundedCornerShape(26.u), onClick = onClick) {
-        Box(Modifier.fillMaxSize().background(brush))
-        Column(Modifier.fillMaxSize().padding(14.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            T(icon, 72)
-            T(title, 36, C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
-            T(sub, 22, C.GoldSoft, align = TextAlign.Center, maxLines = 1)
-        }
+fun LibraryCard(e: Engine, modifier: Modifier) {
+    FocusBox(modifier, shape = RoundedCornerShape(26.u), bg = Color(0xFF0A2554), onClick = { e.go(Screen.Library) }) {
+        androidx.compose.foundation.Image(
+            androidx.compose.ui.res.painterResource(com.tayebi.islamiclauncher.R.drawable.library_cover), s("library"),
+            Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Fit
+        )
     }
 }
 
@@ -344,21 +357,20 @@ fun HomeScreen(e: Engine) {
         delay(150)
         runCatching { first.requestFocus() }
     }
-    val quranBrush = Brush.verticalGradient(listOf(Color(0xE60A3D31), Color(0xE6071A3E)))
-    val namesBrush = Brush.verticalGradient(listOf(Color(0xE6143F66), Color(0xE6071A3E)))
-    Column(Modifier.fillMaxSize().padding(start = 34.u, end = 34.u, top = 66.u, bottom = 66.u)) {
+    Column(Modifier.fillMaxSize().padding(start = 34.u, end = 34.u, top = 56.u, bottom = 66.u)) {
         TopBar(e)
-        Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 12.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
-            Column(Modifier.weight(0.24f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(16.u)) {
-                VerticalCard(s("quran"), s("read_listen"), "📖", quranBrush, Modifier.fillMaxWidth().weight(1f)) { e.go(Screen.Quran) }
-                VerticalCard(s("names"), s("names_sub"), "✨", namesBrush, Modifier.fillMaxWidth().weight(1f)) { e.go(Screen.Names) }
+        Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
+            LibraryCard(e, Modifier.weight(0.27f).fillMaxHeight())
+            Box(Modifier.weight(0.43f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                SnapshotTile(e, Modifier.size(width = 280.u, height = 160.u))
             }
-            Spacer(Modifier.weight(0.46f))
             PrayerPanel(e, Modifier.weight(0.30f).fillMaxHeight())
         }
         AppsRow(e, first)
-        Spacer(Modifier.height(14.u))
+        Spacer(Modifier.height(10.u))
         BottomCards(e)
+        Spacer(Modifier.height(10.u))
+        AdhkarMarquee(e, Modifier.fillMaxWidth().height(62.u))
     }
 }
 

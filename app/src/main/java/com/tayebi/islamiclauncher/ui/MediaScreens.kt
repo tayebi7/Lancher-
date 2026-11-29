@@ -1,0 +1,360 @@
+package com.tayebi.islamiclauncher.ui
+
+import android.graphics.BitmapFactory
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.rtsp.RtspMediaSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.PlayerView
+import com.tayebi.islamiclauncher.Cam
+import com.tayebi.islamiclauncher.Engine
+import com.tayebi.islamiclauncher.data.Http
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+
+// ───────────── القنوات التلفزيونية ─────────────
+@Composable
+fun ChannelsScreen(e: Engine) {
+    val c = e.channels
+    ScreenFrame(s("channels")) {
+        Tabs(listOf(s("ch_religious"), s("ch_dz"), s("ch_sports"), s("ch_arabic")), c.tab) { c.tab = it }
+        Spacer(Modifier.height(8.u))
+        T(s("source") + ": iptv-org", 20, C.GoldSoft, maxLines = 1)
+        Spacer(Modifier.height(8.u))
+        val list = c.list()
+        when {
+            c.loading && c.data.isEmpty() -> T(s("loading"), 30, C.GoldSoft)
+            c.failed && c.data.isEmpty() -> {
+                T(s("no_data"), 30, C.GoldSoft)
+                Button(s("retry"), Modifier.width(300.u)) { c.load(true) }
+            }
+            list.isEmpty() -> T(s("no_channels"), 28, C.GoldSoft)
+            else -> LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.u), verticalArrangement = Arrangement.spacedBy(14.u)) {
+                items(list, key = { it.url }) { ch ->
+                    FocusBox(Modifier.height(190.u), onClick = { c.play(ch) }) {
+                        Column(Modifier.fillMaxSize().padding(10.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                            RemoteImage(ch.logo, Modifier.weight(1f).fillMaxWidth(), fallback = "📺")
+                            Spacer(Modifier.height(6.u))
+                            T(ch.name, 22, C.White, FontWeight.Medium, align = TextAlign.Center, maxLines = 2)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** مشغّل القناة بملء الشاشة. زر الرجوع يغلقه. */
+@Composable
+fun VideoOverlay(e: Engine) {
+    val ch = e.channels.playing ?: return
+    var info by remember(ch.url) { mutableStateOf(true) }
+    var ready by remember(ch.url) { mutableStateOf(false) }
+    val player = e.channels.player
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(ch.url) { delay(5000); info = false }
+    LaunchedEffect(ch.url) { delay(100); runCatching { fr.requestFocus() } }
+    DisposableEffect(ch.url) {
+        val l = object : Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) { ready = state == Player.STATE_READY }
+        }
+        player.addListener(l)
+        onDispose { player.removeListener(l) }
+    }
+    Box(Modifier.fillMaxSize().background(Color.Black).focusRequesterCompat(fr).focusable().clickable { info = !info }) {
+        AndroidView(factory = { ctx ->
+            PlayerView(ctx).apply {
+                useController = false
+                isFocusable = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                keepScreenOn = true
+                this.player = player
+            }
+        }, modifier = Modifier.fillMaxSize())
+        if (!ready) Box(Modifier.align(Alignment.Center)) { T(s("loading"), 40, C.GoldSoft) }
+        if (info) Row(
+            Modifier.align(Alignment.TopCenter).padding(top = 40.u).background(Color(0xCC000000), RoundedCornerShape(30.u)).padding(horizontal = 30.u, vertical = 12.u),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)
+        ) {
+            RemoteImage(ch.logo, Modifier.size(64.u), fallback = "📺")
+            T(ch.name, 34, C.White, FontWeight.Bold, maxLines = 1)
+            T("•  " + s("back_hint"), 22, C.GoldSoft, maxLines = 1)
+        }
+    }
+}
+
+// ───────────── البودكاست ─────────────
+private fun fmtMs(ms: Long): String {
+    val t = ms / 1000
+    val h = t / 3600
+    val m = (t % 3600) / 60
+    val sec = t % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%02d:%02d".format(m, sec)
+}
+
+@Composable
+fun PodcastScreen(e: Engine) {
+    val p = e.podcast
+    val cur = p.current
+    val presets = listOf("القرآن الكريم", "محاضرات إسلامية", "قصص الأنبياء", "Islamic lectures", "Learn English", "Apprendre le français")
+    ScreenFrame(if (cur != null) cur.title else s("podcast")) {
+        Column(Modifier.fillMaxSize()) {
+            if (cur == null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.u), verticalAlignment = Alignment.CenterVertically) {
+                    TextInput(p.query, { p.query = it }, s("search_podcast"), Modifier.weight(1f), onSearch = { p.search(p.query) })
+                    Button(s("search"), Modifier.width(240.u)) { p.search(p.query) }
+                }
+                Spacer(Modifier.height(8.u))
+                Row(horizontalArrangement = Arrangement.spacedBy(12.u), verticalAlignment = Alignment.CenterVertically) {
+                    TextInput(p.rss, { p.rss = it }, s("rss_hint"), Modifier.weight(1f))
+                    Button(s("add_rss"), Modifier.width(240.u)) { p.addRss() }
+                }
+                Spacer(Modifier.height(8.u))
+                Tabs(presets, -1) { p.query = presets[it]; p.search(presets[it]) }
+                Spacer(Modifier.height(10.u))
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.u)) {
+                    Button(s("back"), Modifier.width(260.u)) { p.current = null }
+                    Button(if (p.isSub(cur)) "★ " + s("subscribed") else "☆ " + s("subscribe"), Modifier.width(360.u)) { p.toggleSub(cur) }
+                }
+                Spacer(Modifier.height(10.u))
+            }
+            Box(Modifier.weight(1f)) {
+                when {
+                    p.loading -> T(s("loading"), 30, C.GoldSoft)
+                    p.failed -> T(s("no_data"), 30, C.GoldSoft)
+                    cur != null -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.u)) {
+                        items(p.episodes) { ep ->
+                            FocusBox(Modifier.fillMaxWidth().height(86.u), focusScale = 1f, onClick = { p.play(ep) }) {
+                                Row(Modifier.fillMaxSize().padding(horizontal = 24.u), verticalAlignment = Alignment.CenterVertically) {
+                                    T(if (p.nowUrl == ep.url) "▶ " else "", 28, C.Gold)
+                                    T(ep.title, 26, if (p.nowUrl == ep.url) C.Gold else C.White, FontWeight.Medium, Modifier.weight(1f), maxLines = 2)
+                                    T(listOf(ep.date, ep.duration).filter { it.isNotBlank() }.joinToString("  "), 20, C.GoldSoft, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                    else -> {
+                        val shown = if (p.results.isNotEmpty()) p.results else p.subs
+                        if (shown.isEmpty()) T(s("podcast_empty"), 28, C.GoldSoft)
+                        else {
+                            if (p.results.isEmpty()) Column { T("★ " + s("subscriptions"), 26, C.Gold); Spacer(Modifier.height(8.u)) }
+                            LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize().padding(top = if (p.results.isEmpty()) 44.u else 0.u), horizontalArrangement = Arrangement.spacedBy(14.u), verticalArrangement = Arrangement.spacedBy(14.u)) {
+                                items(shown, key = { it.feed }) { pod ->
+                                    FocusBox(Modifier.height(120.u), onClick = { p.open(pod) }, onLongClick = { p.toggleSub(pod) }) {
+                                        Row(Modifier.fillMaxSize().padding(10.u), horizontalArrangement = Arrangement.spacedBy(14.u), verticalAlignment = Alignment.CenterVertically) {
+                                            RemoteImage(pod.art, Modifier.size(100.u), ContentScale.Crop, "🎙")
+                                            Column(Modifier.weight(1f)) {
+                                                T((if (p.isSub(pod)) "★ " else "") + pod.title, 24, C.White, FontWeight.Bold, maxLines = 2)
+                                                T(pod.author, 20, C.GoldSoft, maxLines = 1)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (p.nowTitle.isNotBlank() && e.radio.current == null && e.audio.surah == 0) NowPlayingBar(e, p.nowTitle)
+        }
+    }
+}
+
+@Composable
+fun NowPlayingBar(e: Engine, title: String) {
+    val a = e.audio
+    FocusBox(Modifier.fillMaxWidth().padding(top = 8.u), focusScale = 1f, bg = C.Gold.copy(alpha = 0.14f), onClick = { a.toggle() }) {
+        Column(Modifier.fillMaxWidth().padding(12.u)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.u)) {
+                T(title, 24, C.Gold, FontWeight.Bold, Modifier.weight(1f), maxLines = 1)
+                Button("⏪ 10", Modifier.width(150.u)) { a.seekTo((a.posMs - 10_000).coerceAtLeast(0)) }
+                Button(if (a.isPlaying) "⏸" else "▶", Modifier.width(120.u)) { a.toggle() }
+                Button("10 ⏩", Modifier.width(150.u)) { a.seekTo(a.posMs + 10_000) }
+                Button("■", Modifier.width(100.u)) { a.stop(); e.podcast.nowTitle = "" }
+            }
+            Spacer(Modifier.height(8.u))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.u)) {
+                T(fmtMs(a.posMs), 20, C.White)
+                val f = if (a.durMs > 0) (a.posMs.toFloat() / a.durMs).coerceIn(0f, 1f) else 0f
+                Box(Modifier.weight(1f).height(10.u).clip(RoundedCornerShape(5.u)).background(Color(0x44FFFFFF))) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(f).background(C.Gold))
+                }
+                T(fmtMs(a.durMs), 20, C.White)
+            }
+        }
+    }
+}
+
+// ───────────── كاميرات المنزل ─────────────
+suspend fun fetchBitmap(url: String): ImageBitmap? = withContext(Dispatchers.IO) {
+    try {
+        val b = Http.fetchBytes(url)
+        BitmapFactory.decodeByteArray(b, 0, b.size)?.asImageBitmap()
+    } catch (t: Throwable) {
+        null
+    }
+}
+
+@Composable
+fun CamImage(url: String, modifier: Modifier, everyMs: Long = 3000) {
+    val bmp by produceState<ImageBitmap?>(null, url) {
+        while (true) {
+            fetchBitmap(url)?.let { value = it }
+            delay(everyMs)
+        }
+    }
+    val b = bmp
+    if (b != null) Image(b, null, modifier, contentScale = ContentScale.Fit)
+    else Box(modifier, contentAlignment = Alignment.Center) { T(s("loading"), 24, C.GoldSoft) }
+}
+
+@Composable
+fun CamVideo(url: String, modifier: Modifier, sound: Boolean) {
+    val ctx = LocalContext.current
+    var err by remember(url) { mutableStateOf(false) }
+    val player = remember(url) { ExoPlayer.Builder(ctx).build() }
+    DisposableEffect(url) {
+        val l = object : Player.Listener {
+            override fun onPlayerError(error: PlaybackException) { err = true }
+        }
+        player.addListener(l)
+        try {
+            val item = MediaItem.fromUri(url)
+            val ms = if (url.startsWith("rtsp", true)) RtspMediaSource.Factory().setForceUseRtpTcp(true).createMediaSource(item)
+            else DefaultMediaSourceFactory(ctx).createMediaSource(item)
+            player.setMediaSource(ms)
+            player.prepare()
+            player.playWhenReady = true
+        } catch (t: Throwable) { err = true }
+        onDispose { player.removeListener(l); player.release() }
+    }
+    LaunchedEffect(sound) { player.volume = if (sound) 1f else 0f }
+    Box(modifier) {
+        AndroidView(factory = { c ->
+            PlayerView(c).apply { useController = false; isFocusable = false; this.player = player; resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT }
+        }, modifier = Modifier.fillMaxSize())
+        if (err) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T(s("cam_error"), 24, C.GoldSoft) }
+    }
+}
+
+@Composable
+fun CamContent(c: Cam, modifier: Modifier, sound: Boolean = false) {
+    when {
+        c.url.isNotBlank() && c.isVideo -> CamVideo(c.url, modifier, sound)
+        c.imageUrl.isNotBlank() -> CamImage(c.imageUrl, modifier)
+    }
+}
+
+@Composable
+fun CamerasScreen(e: Engine) {
+    val cs = e.cameras
+    var menu by remember { mutableIntStateOf(-1) }
+    val n = cs.countState
+    ScreenFrame(s("cameras")) {
+        if (cs.full >= 0) {
+            val c = cs.cams[cs.full]
+            Box(Modifier.fillMaxSize().clip(RoundedCornerShape(20.u)).background(Color.Black)) {
+                CamContent(c, Modifier.fillMaxSize(), sound = true)
+                T(c.name.ifBlank { s("cameras") }, 28, C.White, FontWeight.Bold, Modifier.align(Alignment.TopStart).padding(16.u))
+            }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.u)) {
+                Button((if (n == 4) "● " else "") + s("cam_4"), Modifier.width(300.u)) { cs.count = 4 }
+                Button((if (n == 8) "● " else "") + s("cam_8"), Modifier.width(300.u)) { cs.count = 8 }
+                T(s("cam_hint"), 20, C.GoldSoft, Modifier.padding(top = 20.u), maxLines = 2)
+            }
+            Spacer(Modifier.height(12.u))
+            val cols = if (n == 8) 4 else 2
+            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.u)) {
+                for (r in 0 until n / cols) {
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.u)) {
+                        for (k in 0 until cols) {
+                            val i = r * cols + k
+                            val c = cs.cams[i]
+                            FocusBox(Modifier.weight(1f).fillMaxHeight(), onClick = { if (c.empty) cs.editing = i else menu = i }) {
+                                if (c.empty) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) { T("📷", 54); T(s("add_camera") + " ${i + 1}", 22, C.GoldSoft) }
+                                } else Box(Modifier.fillMaxSize().background(Color.Black)) {
+                                    CamContent(c, Modifier.fillMaxSize())
+                                    T(c.name.ifBlank { "${i + 1}" }, 20, C.White, FontWeight.Bold, Modifier.align(Alignment.BottomStart).background(Color(0x99000000)).padding(horizontal = 10.u, vertical = 2.u), maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (menu >= 0) {
+        val i = menu
+        DialogShell(cs.cams[i].name.ifBlank { s("cameras") + " ${i + 1}" }, { menu = -1 }, 700) {
+            Button(s("cam_zoom"), Modifier.fillMaxWidth()) { cs.full = i; menu = -1 }
+            Spacer(Modifier.height(10.u))
+            Button(s("cam_edit"), Modifier.fillMaxWidth()) { cs.editing = i; menu = -1 }
+            Spacer(Modifier.height(10.u))
+            Button(s("cam_clear"), Modifier.fillMaxWidth()) { cs.save(i, Cam("", "", "")); menu = -1 }
+        }
+    }
+    if (cs.editing >= 0) {
+        val i = cs.editing
+        var name by remember(i) { mutableStateOf(cs.cams[i].name) }
+        var url by remember(i) { mutableStateOf(cs.cams[i].url) }
+        var snap by remember(i) { mutableStateOf(cs.cams[i].snap) }
+        DialogShell(s("cam_edit") + " ${i + 1}", { cs.editing = -1 }, 1100) {
+            TextInput(name, { name = it }, s("cam_name"))
+            Spacer(Modifier.height(10.u))
+            TextInput(url, { url = it }, s("cam_url"))
+            Spacer(Modifier.height(10.u))
+            TextInput(snap, { snap = it }, s("cam_snap"))
+            Spacer(Modifier.height(8.u))
+            T(s("cam_help"), 20, C.GoldSoft, maxLines = 4)
+            Spacer(Modifier.height(12.u))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.u)) {
+                Button(s("save"), Modifier.weight(1f)) { cs.save(i, Cam(name.trim(), url.trim(), snap.trim())); cs.editing = -1 }
+                Button(s("close"), Modifier.weight(1f)) { cs.editing = -1 }
+            }
+        }
+    }
+}
+
+/** مربع صغير في الرئيسية: صورة حية تتحدث كل 10 ثوانٍ. */
+@Composable
+fun SnapshotTile(e: Engine, modifier: Modifier) {
+    val cam = e.cameras.homeSnap() ?: return
+    FocusBox(modifier, shape = RoundedCornerShape(20.u), onClick = { e.go(com.tayebi.islamiclauncher.Screen.Cameras) }) {
+        Box(Modifier.fillMaxSize().background(Color.Black)) {
+            CamImage(cam.imageUrl, Modifier.fillMaxSize(), 10_000)
+            T("📷 " + cam.name, 16, C.White, FontWeight.Bold, Modifier.align(Alignment.BottomStart).background(Color(0x99000000)).padding(horizontal = 8.u), maxLines = 1)
+        }
+    }
+}

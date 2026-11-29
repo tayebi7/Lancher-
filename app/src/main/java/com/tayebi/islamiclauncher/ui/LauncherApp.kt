@@ -44,6 +44,14 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
                         Screen.Names -> NamesScreen(e)
                         Screen.Adhkar -> AdhkarScreen(e)
                         Screen.Scores -> ScoresScreen(e)
+                        Screen.Weather -> WeatherScreen(e)
+                        Screen.Channels -> ChannelsScreen(e)
+                        Screen.Podcast -> PodcastScreen(e)
+                        Screen.Cameras -> CamerasScreen(e)
+                        Screen.Alarm -> AlarmScreen(e)
+                        Screen.Library -> LibraryScreen(e)
+                        Screen.Tafsir -> TafsirScreen(e)
+                        Screen.Languages -> LanguagesScreen(e)
                         Screen.News -> NewsScreen(e)
                         Screen.Currency -> CurrencyScreen(e)
                         Screen.Settings -> SettingsScreen(e)
@@ -53,6 +61,8 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
                 }
             }
             OrnamentFrame()
+            DhikrPopupLoop(e)
+            DhikrPopup(e)
             Dialogs(e, activity)
             e.adhanBanner?.let { msg ->
                 Box(Modifier.fillMaxSize().padding(top = 40.u), contentAlignment = Alignment.TopCenter) {
@@ -64,6 +74,8 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
                 }
             }
             e.news.reading?.let { NewsReaderDialog(e, it) }
+            VideoOverlay(e)
+            AlarmRingOverlay(e)
             e.alertBanner?.let { msg ->
                 Box(Modifier.fillMaxSize().padding(top = 18.u), contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.background(Color(0xF2B3261E), RoundedCornerShape(26.u)).padding(horizontal = 30.u, vertical = 10.u)) {

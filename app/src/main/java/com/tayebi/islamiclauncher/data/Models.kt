@@ -33,9 +33,12 @@ data class Place(
 /** Six entries in this order: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha. */
 class DayTimes(val date: LocalDate, val t: List<LocalTime>)
 
+data class DayW(val date: String, val hi: Double, val lo: Double, val code: Int)
+
 data class Weather(
     val temp: Double, val code: Int, val isDay: Boolean,
-    val hi: Double, val lo: Double, val humidity: Int, val wind: Double, val updated: Long
+    val hi: Double, val lo: Double, val humidity: Int, val wind: Double, val updated: Long,
+    val days: List<DayW> = emptyList()
 )
 
 data class AppInfo(val pkg: String, val label: String, val icon: ImageBitmap?, val banner: ImageBitmap? = null)

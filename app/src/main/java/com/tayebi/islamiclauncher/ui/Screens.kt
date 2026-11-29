@@ -109,11 +109,12 @@ fun SettingsScreen(e: Engine) {
         Row3(s("volume"), "${e.s.volume.value}%") { e.dlg = Dlg.Volume },
         Row3(s("manage_fav"), e.favPkgs().size.toString()) { e.go(com.tayebi.islamiclauncher.Screen.Favorites) },
         Row3(s("change_bg"), bgLabel(e)) { e.openBgScreen() },
-        Row3(s("font"), s("font_${e.s.font.value.coerceIn(0, 6)}")) { e.dlg = Dlg.Font },
+        Row3(s("font"), s("font_${e.s.font.value.coerceIn(0, 3)}")) { e.dlg = Dlg.Font },
         Row3(s("language"), LANGS.first { it.first == lang }.second) { e.dlg = Dlg.Lang },
         Row3(s("internet"), if (e.online) s("connected") else s("disconnected")) { net() },
         Row3(s("refresh_now"), "⟳") { e.refreshAll() },
-        Row3(s("about_app"), "Islamic TV Launcher  ›") { e.go(com.tayebi.islamiclauncher.Screen.About) }
+        Row3(s("dhikr_popup"), if (e.s.dhikrPopupOn.value) s("on") else s("off")) { e.s.dhikrPopupOn.set(!e.s.dhikrPopupOn.value) },
+        Row3(s("dhikr_every"), "${e.s.dhikrEvery.value} " + s("minutes")) { e.s.dhikrEvery.set(when (e.s.dhikrEvery.value) { 5 -> 10; 10 -> 20; 20 -> 30; else -> 5 }) }
     )
     ScreenFrame(s("settings")) {
         LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.u)) {

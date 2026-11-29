@@ -23,7 +23,11 @@ class WeatherRepo(private val sp: SharedPreferences) {
             lo = d.getJSONArray("temperature_2m_min").getDouble(0),
             humidity = c.optInt("relative_humidity_2m"),
             wind = c.optDouble("wind_speed_10m"),
-            updated = ts
+            updated = ts,
+            days = runCatching {
+                val t = d.getJSONArray("time"); val hi = d.getJSONArray("temperature_2m_max"); val lo = d.getJSONArray("temperature_2m_min"); val wc = d.optJSONArray("weather_code")
+                (0 until t.length()).map { DayW(t.getString(it), hi.getDouble(it), lo.getDouble(it), wc?.optInt(it) ?: 0) }
+            }.getOrDefault(emptyList())
         )
     }
 
@@ -36,7 +40,7 @@ class WeatherRepo(private val sp: SharedPreferences) {
         val url = "https://api.open-meteo.com/v1/forecast?latitude=${"%.4f".format(Locale.US, p.lat)}" +
             "&longitude=${"%.4f".format(Locale.US, p.lon)}" +
             "&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day" +
-            "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1"
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7"
         val body = Http.get(url)
         val now = System.currentTimeMillis()
         val w = parse(body, now)

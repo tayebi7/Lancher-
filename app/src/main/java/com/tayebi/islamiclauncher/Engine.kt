@@ -45,8 +45,9 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.coroutines.resume
 
-enum class Screen { Home, Apps, Favorites, Prayer, Quran, Hadith, Radio, Reciters, Names, Adhkar, Scores, News, Currency, Settings, Background, About }
+enum class Screen { Home, Apps, Weather, Radio, Currency, Channels, Podcast, Cameras, Alarm, News, Favorites, Settings, About, Prayer, Quran, Hadith, Reciters, Names, Adhkar, Scores, Library, Tafsir, Languages, Background }
 enum class CityTarget { Prayer, Weather }
+val SMARTTUBE = listOf("com.teamsmart.videomanager.tv", "com.liskovsoft.smarttubetv.beta")
 
 sealed interface Dlg {
     data class City(val target: CityTarget) : Dlg
@@ -84,6 +85,13 @@ class Engine(val app: Application) {
     val news = NewsState(this)
     val currency = CurrencyState(this)
     val scores = ScoresState(this)
+    val channels = ChannelState(this)
+    val podcast = PodcastState(this)
+    val cameras = CameraState(this)
+    val alarms = AlarmState(this)
+    val tafsir = TafsirState(this)
+    val lessons = LanguageState(this)
+    var dhikrPopup by mutableStateOf<String?>(null)
     var alertBanner by mutableStateOf<String?>(null)
     private var alertToken = 0
     var notifPermLauncher: (() -> Unit)? = null
@@ -269,11 +277,21 @@ class Engine(val app: Application) {
         if (sc == Screen.Adhkar) adhkar.load()
         if (sc == Screen.News) news.load()
         if (sc == Screen.Currency) currency.load()
+        if (sc == Screen.Channels) channels.load()
+        if (sc == Screen.Weather && weather == null) refreshWeather()
+        if (sc == Screen.Tafsir || sc == Screen.Names) q.loadChapters()
         if (sc == Screen.Scores) { s.sp.edit().putBoolean("scores_used", true).apply(); scores.load(); if (s.goalAlerts.value) notifPermLauncher?.invoke() }
     }
 
     fun back() {
         when {
+            channels.playing != null -> channels.stop()
+            screen == Screen.Cameras && (cameras.editing >= 0 || cameras.full >= 0) -> { if (cameras.editing >= 0) cameras.editing = -1 else cameras.full = -1 }
+            screen == Screen.Alarm && alarms.editing != null -> alarms.editing = null
+            screen == Screen.Podcast && podcast.back() -> {}
+            screen == Screen.Languages && lessons.back() -> {}
+            screen == Screen.Tafsir && tafsir.surah > 0 -> tafsir.surah = 0
+            screen == Screen.Tafsir || screen == Screen.Names || screen == Screen.Adhkar -> screen = Screen.Library
             screen == Screen.Quran && q.open > 0 -> q.close()
             screen == Screen.Hadith && h.view != HView.Books -> h.back()
             screen == Screen.Background -> screen = Screen.Settings
@@ -397,6 +415,15 @@ class Engine(val app: Application) {
 
     fun favApps(): List<AppInfo> = favPkgs().mapNotNull { p -> installed.firstOrNull { it.pkg == p } }
 
+    /** صف الصفحة الرئيسية: SmartTube دائماً بجانب YouTube (حتى لو لم يكن مثبتاً فتظهر رسالة). */
+    fun homeApps(): List<AppInfo> {
+        val l = favApps().filter { it.pkg !in SMARTTUBE }
+        val st = installed.firstOrNull { it.pkg in SMARTTUBE } ?: AppInfo(SMARTTUBE[0], "SmartTube", null)
+        val yt = l.indexOfFirst { it.pkg.startsWith("com.google.android.youtube") && !it.pkg.contains("kids") && !it.pkg.contains("music") }
+        val at = if (yt >= 0) yt + 1 else minOf(1, l.size)
+        return (l.take(at) + st + l.drop(at)).take(7)
+    }
+
     private fun saveFavs(l: List<String>) {
         s.favorites.set(l.joinToString("\n"))
         s.sp.edit().putBoolean("fav_auto", false).apply()
@@ -493,6 +520,7 @@ class Engine(val app: Application) {
         val wGap = if (weatherFailed || weather == null) 120_000L else 30 * 60_000L
         if (n - lastWeatherAttempt > wGap) refreshWeather()
         checkAdhan(n)
+        alarms.tick(n)
         if (s.sp.getBoolean("scores_used", false)) scores.poll(n)
     }
 
@@ -514,9 +542,38 @@ class Engine(val app: Application) {
                     lastAdhanStart = n
                     adhanBanner = String.format(java.util.Locale.US, t("now_prayer"), t(prayerKeys[i]))
                     audio.playAdhan()
+                    postAdhanNotification(adhanBanner ?: "")
                 }
             }
         }
+    }
+
+    private fun postAdhanNotification(text: String) {
+        try {
+            val nm = app.getSystemService(android.app.NotificationManager::class.java) ?: return
+            if (android.os.Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(android.app.NotificationChannel("adhan", "Adhan", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+            val pi = android.app.PendingIntent.getActivity(app, 0, Intent(app, MainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
+            val b = android.app.Notification.Builder(app, "adhan").setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("🕌 " + t("adhan")).setContentText(text).setContentIntent(pi).setAutoCancel(true)
+            nm.notify(7001, b.build())
+        } catch (_: Throwable) { }
+    }
+
+    /** يفتح تطبيق 365Scores إن كان مثبتاً، وإلا يفتح موقعه في المتصفح. */
+    fun open365() {
+        val i = app.packageManager.getLeanbackLaunchIntentForPackage("com.scores365") ?: app.packageManager.getLaunchIntentForPackage("com.scores365")
+        try {
+            if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); app.startActivity(i); return }
+            toast(t("scores365_missing"))
+            app.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.365scores.com/ar")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        } catch (ex: Exception) { toast(t("scores365_missing")) }
+    }
+
+    /** SmartTube: الإصدار المستقر ثم التجريبي. */
+    fun openSmartTube() {
+        val pm = app.packageManager
+        val pkg = SMARTTUBE.firstOrNull { pm.getLaunchIntentForPackage(it) != null || pm.getLeanbackLaunchIntentForPackage(it) != null }
+        if (pkg == null) { toast(t("smarttube_missing")); return }
+        launch(AppInfo(pkg, "SmartTube", null))
     }
 
     fun stopAdhan() {
