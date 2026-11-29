@@ -77,23 +77,23 @@ fun Sidebar(e: Engine) {
     )
     androidx.compose.foundation.lazy.LazyColumn(
         Modifier.width(210.u).fillMaxHeight(),
-        contentPadding = PaddingValues(top = 80.u, bottom = 70.u, start = 14.u, end = 14.u),
-        verticalArrangement = Arrangement.spacedBy(8.u)
+        contentPadding = PaddingValues(top = 66.u, bottom = 56.u, start = 14.u, end = 14.u),
+        verticalArrangement = Arrangement.spacedBy(4.u)
     ) {
         items(items.size) { idx ->
             val item = items[idx]
             val sel = item.sc != null && e.screen == item.sc
             FocusBox(
-                Modifier.fillMaxWidth().height(82.u),
-                shape = RoundedCornerShape(24.u),
+                Modifier.fillMaxWidth().height(62.u),
+                shape = RoundedCornerShape(20.u),
                 bg = if (sel) C.Gold.copy(alpha = 0.92f) else Color(0x99081A3C),
                 focusBg = if (sel) C.GoldSoft else C.PanelFocus,
                 focusScale = 1.04f,
                 onClick = { if (item.action != null) item.action.invoke() else e.go(item.sc!!) }
             ) {
                 Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    T(item.icon, 28, if (sel) C.Navy else C.GoldSoft)
-                    T(s(item.key), 18, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
+                    T(item.icon, 24, if (sel) C.Navy else C.GoldSoft)
+                    T(s(item.key), 16, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
                 }
             }
         }
