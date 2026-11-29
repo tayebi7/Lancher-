@@ -47,14 +47,68 @@ class ChannelState(private val e: Engine) {
 
     fun list(): List<Channel> = data[keys[tab]].orEmpty().filter { it.url !in dead }
 
+    private var lastLoad = 0L
+    private val okUrls = HashMap<String, Long>() // رابط سليم -> وقت الفحص
+    var checking by mutableStateOf(false)
+    var checkedCount by mutableIntStateOf(0)
+    var checkTotal by mutableIntStateOf(0)
+
     fun load(force: Boolean = false) {
-        if (loading || (data.isNotEmpty() && !force)) return
+        // تحديث تلقائي كل 12 ساعة عند فتح القسم
+        val stale = System.currentTimeMillis() - lastLoad > 12 * 3600_000L
+        if (loading || (data.isNotEmpty() && !force && !stale)) return
         loading = true; failed = false
         e.scope.launch {
-            val r = try { repo.load(force) } catch (t: Throwable) { null }
-            if (r == null) failed = true else data = r
+            val r = try { repo.load(force || stale) } catch (t: Throwable) { null }
+            if (r == null) { if (data.isEmpty()) failed = true } else { data = r; lastLoad = System.currentTimeMillis() }
             loading = false
+            verify()
         }
+    }
+
+    /** إعادة الفحص: نمسح قائمة المخفية ونفحص الروابط من جديد. */
+    fun recheck() { dead.clear(); okUrls.clear(); verify() }
+
+    /** فحص سريع للروابط (HEAD ثم GET جزئي) وإخفاء الميت منها قبل عرضه. يعمل على جهاز المستخدم فيحترم القيود الجغرافية. */
+    fun verify() {
+        val now = System.currentTimeMillis()
+        val todo = data[keys[tab]].orEmpty().filter { it.url !in dead && (okUrls[it.url] ?: 0L) < now - 12 * 3600_000L }
+        if (todo.isEmpty() || checking) return
+        checking = true; checkedCount = 0; checkTotal = todo.size
+        e.scope.launch {
+            val sem = kotlinx.coroutines.sync.Semaphore(8)
+            kotlinx.coroutines.coroutineScope {
+                todo.map { ch ->
+                    launch(kotlinx.coroutines.Dispatchers.IO) {
+                        sem.acquire()
+                        try {
+                            if (alive(ch)) okUrls[ch.url] = System.currentTimeMillis() else dead.add(ch.url)
+                        } finally { sem.release(); checkedCount++ }
+                    }
+                }
+            }
+            checking = false
+            // قد يتغيّر التبويب أثناء الفحص: نفحص التبويب الحالي أيضاً
+            data = data.toMap()
+            verify()
+        }
+    }
+
+    private fun alive(ch: Channel): Boolean {
+        fun req(method: String): Int? = try {
+            val c = java.net.URL(ch.url).openConnection() as java.net.HttpURLConnection
+            c.connectTimeout = 6000; c.readTimeout = 6000; c.instanceFollowRedirects = true
+            c.requestMethod = method
+            c.setRequestProperty("User-Agent", ch.ua.ifBlank { "Mozilla/5.0 (Linux; Android 11; TV)" })
+            if (ch.referrer.isNotBlank()) c.setRequestProperty("Referer", ch.referrer)
+            if (method == "GET") c.setRequestProperty("Range", "bytes=0-1023")
+            val code = c.responseCode
+            c.disconnect(); code
+        } catch (t: Throwable) { null }
+        val h = req("HEAD")
+        if (h != null && h in 200..399) return true
+        val g = req("GET") ?: return false
+        return g in 200..399
     }
 
     val player: ExoPlayer by lazy {

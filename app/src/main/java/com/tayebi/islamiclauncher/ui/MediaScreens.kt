@@ -50,7 +50,11 @@ fun ChannelsScreen(e: Engine) {
     ScreenFrame(s("channels")) {
         Tabs(listOf(s("ch_religious"), s("ch_dz"), s("ch_sp_dz"), s("ch_sp_ar"), s("ch_sp_world"), s("ch_arabic")), c.tab) { c.tab = it }
         Spacer(Modifier.height(8.u))
-        T(s("source") + ": iptv-org", 20, C.GoldSoft, maxLines = 1)
+        LaunchedEffect(c.tab) { c.verify() }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.u)) {
+            Button("⟳ " + s("check_links"), Modifier.width(300.u)) { c.recheck() }
+            T(s("source") + ": iptv-org + " + s("my_list") + if (c.checking) "  •  " + s("checking") + " ${c.checkedCount}/${c.checkTotal}" else "", 20, C.GoldSoft, maxLines = 1)
+        }
         Spacer(Modifier.height(8.u))
         val list = c.list()
         when {
