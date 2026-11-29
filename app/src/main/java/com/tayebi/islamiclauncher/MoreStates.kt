@@ -295,7 +295,7 @@ class TafsirState(private val e: Engine) {
         }
     }
 
-    fun setEdition(i: Int) { edition = i; if (surah > 0) open(surah) }
+    fun pickEdition(i: Int) { edition = i; if (surah > 0) open(surah) }
 }
 
 // ───────────── تعلم اللغات ─────────────

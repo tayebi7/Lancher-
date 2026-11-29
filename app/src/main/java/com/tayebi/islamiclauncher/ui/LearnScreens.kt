@@ -63,7 +63,7 @@ fun TafsirScreen(e: Engine) {
     val t = e.tafsir
     val lang = LocalLang.current
     ScreenFrame(s("tafsir")) {
-        Tabs(TafsirRepo.EDITIONS.map { if (lang == "ar") it.second else it.third }, t.edition) { t.setEdition(it) }
+        Tabs(TafsirRepo.EDITIONS.map { if (lang == "ar") it.second else it.third }, t.edition) { t.pickEdition(it) }
         Spacer(Modifier.height(10.u))
         if (t.surah == 0) {
             if (e.q.chapters.isEmpty()) T(if (e.q.chaptersFailed) s("no_data") else s("loading"), 30, C.GoldSoft)
