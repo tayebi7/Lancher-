@@ -3,6 +3,8 @@ package com.tayebi.islamiclauncher.ui
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import com.tayebi.islamiclauncher.SMARTTUBE
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -79,19 +81,19 @@ fun Sidebar(e: Engine) {
         verticalArrangement = Arrangement.spacedBy(8.u)
     ) {
         items(items.size) { idx ->
-            val it = items[idx]
-            val sel = it.sc != null && e.screen == it.sc
+            val item = items[idx]
+            val sel = item.sc != null && e.screen == item.sc
             FocusBox(
                 Modifier.fillMaxWidth().height(82.u),
                 shape = RoundedCornerShape(24.u),
                 bg = if (sel) C.Gold.copy(alpha = 0.92f) else Color(0x99081A3C),
                 focusBg = if (sel) C.GoldSoft else C.PanelFocus,
                 focusScale = 1.04f,
-                onClick = { if (it.action != null) it.action.invoke() else e.go(it.sc!!) }
+                onClick = { if (item.action != null) item.action.invoke() else e.go(item.sc!!) }
             ) {
                 Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    T(it.icon, 28, if (sel) C.Navy else C.GoldSoft)
-                    T(s(it.key), 18, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
+                    T(item.icon, 28, if (sel) C.Navy else C.GoldSoft)
+                    T(s(item.key), 18, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
                 }
             }
         }

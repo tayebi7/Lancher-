@@ -85,11 +85,11 @@ fun TafsirScreen(e: Engine) {
                 t.loading -> T(s("loading"), 30, C.GoldSoft)
                 t.failed -> T(s("no_data"), 30, C.GoldSoft)
                 else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.u)) {
-                    items(t.items) { it ->
+                    items(t.items) { ti ->
                         FocusBox(Modifier.fillMaxWidth(), focusScale = 1f, onClick = {}) {
                             Column(Modifier.fillMaxWidth().padding(22.u)) {
-                                T(s("ayah") + " ${it.ayah}", 22, C.Gold, FontWeight.Bold)
-                                T(it.text, 30, C.White, font = Fonts.Naskh)
+                                T(s("ayah") + " ${ti.ayah}", 22, C.Gold, FontWeight.Bold)
+                                T(ti.text, 30, C.White, font = Fonts.Naskh)
                             }
                         }
                     }
@@ -138,7 +138,7 @@ fun LanguagesScreen(e: Engine) {
             else -> {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.u)) {
                     Button("📝 " + s("quiz"), Modifier.width(360.u)) { ls.startQuiz() }
-                    T(s("tap_to_hear"), 22, C.GoldSoft, Modifier.padding(top = 22.u), maxLines = 1)
+                    T(s("tap_to_hear"), 22, C.GoldSoft, modifier = Modifier.padding(top = 22.u), maxLines = 1)
                 }
                 Spacer(Modifier.height(10.u))
                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.u)) {

@@ -29,7 +29,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun ScreenFrame(title: String, content: @Composable () -> Unit) {
+fun ScreenFrame(title: String, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().padding(start = 56.u, end = 40.u, top = 80.u, bottom = 70.u)) {
         T(title, 56, C.Gold, FontWeight.Bold)
         Spacer(Modifier.height(18.u))

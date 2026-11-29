@@ -291,7 +291,7 @@ fun CamerasScreen(e: Engine) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.u)) {
                 Button((if (n == 4) "● " else "") + s("cam_4"), Modifier.width(300.u)) { cs.count = 4 }
                 Button((if (n == 8) "● " else "") + s("cam_8"), Modifier.width(300.u)) { cs.count = 8 }
-                T(s("cam_hint"), 20, C.GoldSoft, Modifier.padding(top = 20.u), maxLines = 2)
+                T(s("cam_hint"), 20, C.GoldSoft, modifier = Modifier.padding(top = 20.u), maxLines = 2)
             }
             Spacer(Modifier.height(12.u))
             val cols = if (n == 8) 4 else 2
