@@ -36,6 +36,16 @@ jobs:
           name: Latest APK
           files: app/build/outputs/apk/release/*.apk
 
+      - name: Build x86 APK for the emulator test
+        run: |
+          gradle :app:assembleRelease -Pemu=true --no-daemon
+          mkdir -p emu && cp app/build/outputs/apk/release/app-release.apk emu/app-release.apk
+      - name: Upload emulator APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-apk
+          path: emu/app-release.apk
+
   smoke-test:
     needs: build
     runs-on: ubuntu-latest
@@ -44,7 +54,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: IslamicSmartTVLauncher-apk
+          name: emulator-apk
           path: apk
       - name: Enable KVM
         run: |

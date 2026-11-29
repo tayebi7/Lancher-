@@ -13,7 +13,7 @@ android {
         targetSdk = 34
         versionCode = 3
         versionName = "2.1.0"
-        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64") }
+        ndk { abiFilters += if (project.hasProperty("emu")) listOf("x86") else listOf("armeabi-v7a", "arm64-v8a") }
     }
 
     buildTypes {
