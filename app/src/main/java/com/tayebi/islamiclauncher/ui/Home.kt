@@ -92,8 +92,8 @@ fun Sidebar(e: Engine) {
                 onClick = { if (item.action != null) item.action.invoke() else e.go(item.sc!!) }
             ) {
                 Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    T(item.icon, 24, if (sel) C.Navy else C.GoldSoft)
-                    T(s(item.key), 16, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
+                    T(item.icon, 18, if (sel) C.Navy else C.GoldSoft)
+                    T(s(item.key), 15, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
                 }
             }
         }
