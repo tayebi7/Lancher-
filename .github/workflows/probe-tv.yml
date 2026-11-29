@@ -7,26 +7,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Find logos
+      - name: Check logo matching
         run: |
           mkdir out
-          curl -sL -m 120 https://iptv-org.github.io/api/channels.json -o ch.json
+          curl -sL -m 120 https://iptv-org.github.io/iptv/categories/religious.m3u -o rel.m3u
           curl -sL -m 120 https://iptv-org.github.io/api/logos.json -o logos.json
+          ls -l logos.json rel.m3u > out/sizes.txt
           python3 - <<'PY'
-          import json,re,subprocess
-          ch=json.load(open("ch.json")); lg=json.load(open("logos.json"))
-          by={}
-          for l in lg: by.setdefault(l["channel"],[]).append(l)
-          pats=["heddaf","entv","canal alg","a3","arryadia","africa 24","africa24","eurosport 1","5sport","sport 5","a spor","aspor","ennahar","echorouk","el bilad","samira","beur","tv5","quran","makkah","sunnah","iqra","tamazight","alg"]
-          out=open("out/logos.tsv","w")
-          for c in ch:
-              n=(c["name"]+" "+" ".join(c.get("alt_names",[]))).lower()
-              if c.get("country") in ("DZ","SA","TR","IL","FR","MA") and any(p in n for p in pats) or c["id"].lower().startswith(("elheddaf","entv","canalalgerie","a3","arryadia","africa24","eurosport1","5sport","aspor")):
-                  ls=by.get(c["id"],[])
-                  best=max(ls,key=lambda l:(l.get("width",0)*l.get("height",0)),default=None)
-                  out.write("\t".join([c["id"],c["name"],c.get("country",""),best["url"] if best else ""])+"\n")
-          out.close()
-          print(len(ch),len(lg))
+          import json,re
+          lg=json.load(open("logos.json")); ids={l["channel"] for l in lg}
+          tot=nologo=matched=noid=0; ex=[]
+          lines=open("rel.m3u",encoding="utf8").read().splitlines()
+          for l in lines:
+              if l.startswith("#EXTINF"):
+                  tot+=1
+                  logo=re.search(r'tvg-logo="([^"]*)"',l); i=re.search(r'tvg-id="([^"]*)"',l)
+                  if not logo or not logo.group(1):
+                      nologo+=1
+                      if not i or not i.group(1): noid+=1
+                      elif i.group(1).split("@")[0] in ids: matched+=1
+                      elif len(ex)<8: ex.append(l[:160])
+          open("out/match.txt","w").write(f"total {tot} nologo {nologo} noid {noid} matchable {matched}\n"+"\n".join(ex)+"\nSAMPLE "+lines[1][:300]+"\n")
           PY
       - name: Publish
         run: |
