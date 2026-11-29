@@ -56,12 +56,33 @@ class ChannelRepo(private val ctx: Context) {
         // قائمة المستخدم المضمّنة (assets/channels.m3u) تأتي أولاً في كل تبويب
         val mine = try { parse(ctx.assets.open("channels.m3u").bufferedReader(Charsets.UTF_8).readText(), true) } catch (t: Throwable) { emptyList() }
         fun g(title: String) = mine.filter { it.group == title }
+        // الأيقونات الناقصة: نكمّلها من ملف iptv-org الرسمي (logos.json) بمطابقة tvg-id
+        val logos: Map<String, String> = try {
+            val txt = text("logos.json", "https://iptv-org.github.io/api/logos.json", force)
+            val best = HashMap<String, Pair<Int, String>>()
+            if (txt != null) {
+                val arr = org.json.JSONArray(txt)
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    val area = o.optInt("width") * o.optInt("height")
+                    val ch = o.optString("channel")
+                    val url = o.optString("url")
+                    if (ch.isEmpty() || !url.startsWith("http") || url.endsWith(".svg")) continue
+                    val cur = best[ch]
+                    if (cur == null || area > cur.first) best[ch] = area to url
+                }
+            }
+            best.mapValues { it.value.second }
+        } catch (t: Throwable) { emptyMap() }
+        fun fill(l: List<Channel>) = l.map { c ->
+            if (c.logo.isNotBlank() || c.id.isBlank()) c else c.copy(logo = logos[c.id.substringBefore('@')] ?: "")
+        }
         mapOf(
-            "arabic" to (g("عربية") + arabic).distinctBy { it.url },
-            "religious" to (g("دينية") + religious).distinctBy { it.url },
-            "dz" to (g("الجزائرية") + dzList).distinctBy { it.url },
+            "arabic" to fill((g("عربية") + arabic).distinctBy { it.url }),
+            "religious" to fill((g("دينية") + religious).distinctBy { it.url }),
+            "dz" to fill((g("الجزائرية") + dzList).distinctBy { it.url }),
             "sp_dz" to g("رياضية جزائرية"),
-            "sp_ar" to (g("رياضية عربية") + sports).distinctBy { it.url },
+            "sp_ar" to fill((g("رياضية عربية") + sports).distinctBy { it.url }),
             "sp_world" to g("رياضية عالمية")
         )
     }
