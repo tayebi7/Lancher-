@@ -1,0 +1,31 @@
+#EXTM3U
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/cDkIDIA.png" group-title="رياضية جزائرية",الهداف TV
+https://live.elheddaftv.com:8081/elheddaftv/index.m3u8
+
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/hemzaberkane/AlgeriaPicons/main/ENTV1.png" group-title="رياضية جزائرية",ENTV 1 (مباريات)
+https://cdn02.hta.dz/abr_htatv/PROGRAMME_NATIONAL/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Arryadia.png" group-title="رياضية عربية",Arryadia
+https://cdn.live.easybroadcast.io/abr_corp/77_arryadia_k1h0x8r/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Africa24.png" group-title="رياضية عربية",Africa 24 Sport
+https://africa24.vedge.infomaniak.com/livecast/africa24/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/Eurosport.png" group-title="رياضية عالمية",Eurosport 1
+https://eurosport-1-fr.samsung.wurl.tv/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/5Sport.png" group-title="رياضية عالمية",5Sport
+https://r.il.cdn-redge.media/livehls/oil/freetv/live/sport_5/live.livx/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://i.imgur.com/ASpor.png" group-title="رياضية عالمية",A Spor
+https://rnttwmjcin.turknet.ercdn.net/lcpmvefbyo/aspor/aspor.m3u8
+
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/hemzaberkane/AlgeriaPicons/main/ENTV1.png" group-title="الجزائرية",القناة الأرضية
+https://cdn02.hta.dz/abr_htatv/PROGRAMME_NATIONAL/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/hemzaberkane/AlgeriaPicons/main/ENTV2.png" group-title="الجزائرية",Canal Algérie
+https://cdn02.hta.dz/abr_htatv/CANAL_ALGERIE/playlist.m3u8
+
+#EXTINF:-1 tvg-logo="https://raw.githubusercontent.com/hemzaberkane/AlgeriaPicons/main/ENTV3.png" group-title="الجزائرية",A3
+https://cdn02.hta.dz/abr_htatv/A3_HD/playlist.m3u8

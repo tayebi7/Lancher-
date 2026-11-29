@@ -6,26 +6,27 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Probe
+      - uses: actions/checkout@v4
+      - name: Test user channel list
         run: |
-          mkdir out; cd out
-          c() { curl -sL -m 60 -A "IslamicTVLauncher/2.0" "$2" -o "$1"; echo "$1 $(stat -c%s $1)"; }
-          c itunes_quran.json "https://itunes.apple.com/search?term=quran&media=podcast&limit=8"
-          c itunes_ar.json "https://itunes.apple.com/search?term=%D9%82%D8%B1%D8%A2%D9%86&media=podcast&limit=8&country=SA"
-          c tafsir_ed.json "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/editions.json"
-          c tafsir_1.json "https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@main/tafsir/ar-tafsir-muyassar/1.json"
-          c ara.m3u "https://iptv-org.github.io/iptv/languages/ara.m3u"
-          c sports.m3u "https://iptv-org.github.io/iptv/categories/sports.m3u"
-          c religious.m3u "https://iptv-org.github.io/iptv/categories/religious.m3u"
-          c dz.m3u "https://iptv-org.github.io/iptv/countries/dz.m3u"
-          c logos.json "https://iptv-org.github.io/api/logos.json"
-          f=$(python3 -c "import json;d=json.load(open('itunes_quran.json'));print(d['results'][0]['feedUrl'])"); echo $f; curl -sL -m 40 "$f" -o feed1.xml; echo "feed $(stat -c%s feed1.xml)"
-          python3 -c "
-          import json
-          for r in json.load(open('itunes_ar.json'))['results'][:8]: print(r.get('collectionName'),r.get('feedUrl'))
-          "
-          grep -c "#EXTINF" ara.m3u sports.m3u religious.m3u dz.m3u
-          head -c 400 tafsir_1.json
+          mkdir out
+          python3 - <<'PY'
+          import re,subprocess
+          lines=open("app/src/main/assets/channels.m3u",encoding="utf8").read().splitlines()
+          out=open("out/user.tsv","w")
+          for i,l in enumerate(lines):
+              if not l.startswith("#EXTINF"): continue
+              name=l.split(",")[-1]; logo=re.search(r'tvg-logo="([^"]*)"',l).group(1); url=lines[i+1]
+              def probe(u,n=300):
+                  try:
+                      r=subprocess.run(["curl","-sL","-m","20","-A","Mozilla/5.0","-r","0-2000","-o","/tmp/b","-w","%{http_code} %{content_type} %{url_effective}",u],capture_output=True,text=True,timeout=30).stdout
+                      return r.replace("\t"," ")+" | "+repr(open("/tmp/b","rb").read(n)[:120])
+                  except Exception as e: return "ERR "+str(e)
+              out.write("\t".join([name,"STREAM",probe(url)])+"\n")
+              out.write("\t".join([name,"LOGO",probe(logo,16)])+"\n")
+          out.close()
+          PY
+          curl -sL -m 60 https://iptv-org.github.io/api/logos.json -o out/logos.head -r 0-600 || true
       - name: Publish
         run: |
           cd out; git init -q; git checkout -q -b tv-probe
