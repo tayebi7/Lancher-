@@ -31,15 +31,21 @@ import java.util.Locale
 // ───────────── القنوات ─────────────
 class ChannelState(private val e: Engine) {
     private val repo = ChannelRepo(e.app)
-    val keys = listOf("religious", "dz", "sports", "arabic") // دينية، جزائرية، رياضية، عربية
+    val keys = listOf("religious", "dz", "sp_dz", "sp_ar", "sp_world", "arabic")
+    var useVlc by mutableStateOf(false)
+    val vlc by lazy { VlcEngine(e.app).also { v ->
+        v.onError = { markDead() }
+        v.onPlaying = { vlcReady = true }
+    } }
+    var vlcReady by mutableStateOf(false)
+    private val dead = HashSet<String>() // لا تُحفظ: القناة قد تعمل لاحقاً
     var tab by mutableIntStateOf(0)
     var data by mutableStateOf<Map<String, List<Channel>>>(emptyMap())
     var loading by mutableStateOf(false)
     var failed by mutableStateOf(false)
     var playing by mutableStateOf<Channel?>(null)
-    private var hidden: MutableSet<String> = e.s.sp.getString("ch_hidden", "")!!.split("\n").filter { it.isNotBlank() }.toMutableSet()
 
-    fun list(): List<Channel> = data[keys[tab]].orEmpty().filter { it.url !in hidden }
+    fun list(): List<Channel> = data[keys[tab]].orEmpty().filter { it.url !in dead }
 
     fun load(force: Boolean = false) {
         if (loading || (data.isNotEmpty() && !force)) return
@@ -58,19 +64,26 @@ class ChannelState(private val e: Engine) {
                 p.addListener(object : Player.Listener {
                     override fun onPlayerError(error: PlaybackException) {
                         val c = playing ?: return
-                        // القناة معطلة: نخفيها من القائمة ونُعلم المستخدم
-                        hidden.add(c.url)
-                        e.s.sp.edit().putString("ch_hidden", hidden.joinToString("\n")).apply()
-                        stop()
-                        e.toast(e.t("channel_unavailable"))
+                        if (useVlc) return
+                        // ExoPlayer عجز عن القراءة: نجرّب مشغّل VLC المدمج قبل الاستسلام
+                        runCatching { player.stop() }
+                        useVlc = true; vlcReady = false
+                        runCatching { vlc.play(c.url, c.ua, c.referrer) }.onFailure { markDead() }
                     }
                 })
             }
     }
 
+    /** القناة لا تعمل في المشغّلين: نخفيها في هذه الجلسة فقط ونُعلم المستخدم. */
+    private fun markDead() {
+        playing?.let { dead.add(it.url) }
+        stop()
+        e.toast(e.t("channel_unavailable"))
+    }
+
     fun play(c: Channel) {
         e.audio.player.pause()
-        playing = c
+        playing = c; useVlc = false; vlcReady = false
         try {
             val f = DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)
@@ -88,6 +101,8 @@ class ChannelState(private val e: Engine) {
     fun stop() {
         playing = null
         runCatching { player.stop() }
+        if (useVlc) runCatching { vlc.stop() }
+        useVlc = false
     }
 }
 

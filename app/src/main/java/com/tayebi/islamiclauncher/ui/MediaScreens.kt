@@ -41,12 +41,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+private fun keepScreenOnOf(v: android.view.View) { v.keepScreenOn = true }
+
 // ───────────── القنوات التلفزيونية ─────────────
 @Composable
 fun ChannelsScreen(e: Engine) {
     val c = e.channels
     ScreenFrame(s("channels")) {
-        Tabs(listOf(s("ch_religious"), s("ch_dz"), s("ch_sports"), s("ch_arabic")), c.tab) { c.tab = it }
+        Tabs(listOf(s("ch_religious"), s("ch_dz"), s("ch_sp_dz"), s("ch_sp_ar"), s("ch_sp_world"), s("ch_arabic")), c.tab) { c.tab = it }
         Spacer(Modifier.height(8.u))
         T(s("source") + ": iptv-org", 20, C.GoldSoft, maxLines = 1)
         Spacer(Modifier.height(8.u))
@@ -91,7 +93,13 @@ fun VideoOverlay(e: Engine) {
         onDispose { player.removeListener(l) }
     }
     Box(Modifier.fillMaxSize().background(Color.Black).focusRequesterCompat(fr).focusable().clickable { info = !info }) {
-        AndroidView(factory = { ctx ->
+        if (e.channels.useVlc) {
+            // مشغّل VLC المدمج
+            DisposableEffect(ch.url) { onDispose { e.channels.vlc.detach() } }
+            AndroidView(factory = { ctx ->
+                org.videolan.libvlc.util.VLCVideoLayout(ctx).also { lay -> keepScreenOnOf(lay); e.channels.vlc.attach(lay) }
+            }, modifier = Modifier.fillMaxSize())
+        } else AndroidView(factory = { ctx ->
             PlayerView(ctx).apply {
                 useController = false
                 isFocusable = false
@@ -100,7 +108,8 @@ fun VideoOverlay(e: Engine) {
                 this.player = player
             }
         }, modifier = Modifier.fillMaxSize())
-        if (!ready) Box(Modifier.align(Alignment.Center)) { T(s("loading"), 40, C.GoldSoft) }
+        val shown = if (e.channels.useVlc) e.channels.vlcReady else ready
+        if (!shown) Box(Modifier.align(Alignment.Center)) { T(s("loading"), 40, C.GoldSoft) }
         if (info) Row(
             Modifier.align(Alignment.TopCenter).padding(top = 40.u).background(Color(0xCC000000), RoundedCornerShape(30.u)).padding(horizontal = 30.u, vertical = 12.u),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)

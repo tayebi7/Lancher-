@@ -11,8 +11,9 @@ android {
         applicationId = "com.tayebi.islamiclauncher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 2
-        versionName = "2.0.0"
+        versionCode = 3
+        versionName = "2.1.0"
+        ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64") }
     }
 
     buildTypes {
@@ -44,5 +45,6 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.3.1")
     implementation("androidx.media3:media3-common:1.3.1")
     implementation("androidx.media3:media3-ui:1.3.1")
+    implementation("org.videolan.android:libvlc-all:3.6.0")
     implementation("androidx.media3:media3-exoplayer-rtsp:1.3.1")
 }

@@ -21,7 +21,7 @@ object LocalAdhkar {
 }
 
 // ───────────── القنوات التلفزيونية (iptv-org) ─────────────
-data class Channel(val name: String, val url: String, val logo: String, val id: String, val referrer: String = "", val ua: String = "")
+data class Channel(val name: String, val url: String, val logo: String, val id: String, val referrer: String = "", val ua: String = "", val group: String = "")
 
 class ChannelRepo(private val ctx: Context) {
     private val dir = File(ctx.filesDir, "iptv").apply { mkdirs() }
@@ -53,18 +53,23 @@ class ChannelRepo(private val ctx: Context) {
         val spoRe = Regex("(bein|ssc|alkass|al kass|arryadia|riyadia|ad sports|abu dhabi sport|dubai sport|sport|رياض|الكأس|echorouk|heddaf|هداف)", RegexOption.IGNORE_CASE)
         val sports = (spo?.let { parse(it) } ?: emptyList()).filter { it.url in araUrls || spoRe.containsMatchIn(it.name) }
         val dzList = (dz?.let { parse(it) } ?: emptyList()) + arabic.filter { it.id.contains(".dz", true) || it.name.contains("Algeria", true) }
+        // قائمة المستخدم المضمّنة (assets/channels.m3u) تأتي أولاً في كل تبويب
+        val mine = try { parse(ctx.assets.open("channels.m3u").bufferedReader(Charsets.UTF_8).readText(), true) } catch (t: Throwable) { emptyList() }
+        fun g(title: String) = mine.filter { it.group == title }
         mapOf(
-            "arabic" to arabic.distinctBy { it.url },
-            "religious" to religious.distinctBy { it.url },
-            "dz" to dzList.distinctBy { it.url },
-            "sports" to sports.distinctBy { it.url }
+            "arabic" to (g("عربية") + arabic).distinctBy { it.url },
+            "religious" to (g("دينية") + religious).distinctBy { it.url },
+            "dz" to (g("الجزائرية") + dzList).distinctBy { it.url },
+            "sp_dz" to g("رياضية جزائرية"),
+            "sp_ar" to (g("رياضية عربية") + sports).distinctBy { it.url },
+            "sp_world" to g("رياضية عالمية")
         )
     }
 
     private val attr = Regex("([A-Za-z0-9-]+)=\"([^\"]*)\"")
 
     /** تحليل ملف M3U: tvg-id و tvg-logo و group-title والاسم والرابط. */
-    fun parse(src: String): List<Channel> {
+    fun parse(src: String, keepGroup: Boolean = false): List<Channel> {
         val out = ArrayList<Channel>()
         var info: String? = null
         var ref = ""
@@ -78,7 +83,7 @@ class ChannelRepo(private val ctx: Context) {
                 l.startsWith("http") && info != null -> {
                     val m = attr.findAll(info).associate { it.groupValues[1] to it.groupValues[2] }
                     val name = info.substringAfterLast(",").trim().ifBlank { m["tvg-id"] ?: "?" }
-                    out.add(Channel(name, l, m["tvg-logo"] ?: "", m["tvg-id"] ?: "", m["http-referrer"] ?: ref, m["http-user-agent"] ?: ua))
+                    out.add(Channel(name, l, m["tvg-logo"] ?: "", m["tvg-id"] ?: "", m["http-referrer"] ?: ref, m["http-user-agent"] ?: ua, if (keepGroup) m["group-title"] ?: "" else ""))
                     info = null
                 }
             }
