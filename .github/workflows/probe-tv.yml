@@ -7,26 +7,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Test user channel list
+      - name: Find logos
         run: |
           mkdir out
+          curl -sL -m 120 https://iptv-org.github.io/api/channels.json -o ch.json
+          curl -sL -m 120 https://iptv-org.github.io/api/logos.json -o logos.json
           python3 - <<'PY'
-          import re,subprocess
-          lines=open("app/src/main/assets/channels.m3u",encoding="utf8").read().splitlines()
-          out=open("out/user.tsv","w")
-          for i,l in enumerate(lines):
-              if not l.startswith("#EXTINF"): continue
-              name=l.split(",")[-1]; logo=re.search(r'tvg-logo="([^"]*)"',l).group(1); url=lines[i+1]
-              def probe(u,n=300):
-                  try:
-                      r=subprocess.run(["curl","-sL","-m","20","-A","Mozilla/5.0","-r","0-2000","-o","/tmp/b","-w","%{http_code} %{content_type} %{url_effective}",u],capture_output=True,text=True,timeout=30).stdout
-                      return r.replace("\t"," ")+" | "+repr(open("/tmp/b","rb").read(n)[:120])
-                  except Exception as e: return "ERR "+str(e)
-              out.write("\t".join([name,"STREAM",probe(url)])+"\n")
-              out.write("\t".join([name,"LOGO",probe(logo,16)])+"\n")
+          import json,re,subprocess
+          ch=json.load(open("ch.json")); lg=json.load(open("logos.json"))
+          by={}
+          for l in lg: by.setdefault(l["channel"],[]).append(l)
+          pats=["heddaf","entv","canal alg","a3","arryadia","africa 24","africa24","eurosport 1","5sport","sport 5","a spor","aspor","ennahar","echorouk","el bilad","samira","beur","tv5","quran","makkah","sunnah","iqra","tamazight","alg"]
+          out=open("out/logos.tsv","w")
+          for c in ch:
+              n=(c["name"]+" "+" ".join(c.get("alt_names",[]))).lower()
+              if c.get("country") in ("DZ","SA","TR","IL","FR","MA") and any(p in n for p in pats) or c["id"].lower().startswith(("elheddaf","entv","canalalgerie","a3","arryadia","africa24","eurosport1","5sport","aspor")):
+                  ls=by.get(c["id"],[])
+                  best=max(ls,key=lambda l:(l.get("width",0)*l.get("height",0)),default=None)
+                  out.write("\t".join([c["id"],c["name"],c.get("country",""),best["url"] if best else ""])+"\n")
           out.close()
+          print(len(ch),len(lg))
           PY
-          curl -sL -m 60 https://iptv-org.github.io/api/logos.json -o out/logos.head -r 0-600 || true
       - name: Publish
         run: |
           cd out; git init -q; git checkout -q -b tv-probe
