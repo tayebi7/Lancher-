@@ -32,13 +32,22 @@ fun bgLabel(e: Engine): String {
     }
 }
 
-private fun prettyName(f: String) = f.substringBeforeLast('.').replace('_', ' ').replace('-', ' ')
+private fun prettyName(f: String) = when (f) {
+    "mosque_1.jpg" -> "مسجد بمآذن مزخرفة عند الغروب"
+    "mosque_2.jpg" -> "مسجد أبيض نهاراً"
+    "mosque_3.jpg" -> "مسجد أزرق ليلاً وهلال"
+    "mosque_4.jpg" -> "قبة الصخرة"
+    "mosque_5.jpg" -> "المسجد النبوي ليلاً"
+    "mosque_6.jpg" -> "مسجد جزائري بالطوب الأحمر"
+    "mosque_7.jpg" -> "جامع الجزائر الأعظم"
+    else -> f.substringBeforeLast('.').replace('_', ' ').replace('-', ' ')
+}
 
 @Composable
 fun BgScreen(e: Engine) {
     val ctx = LocalContext.current
     val assets = androidx.compose.runtime.remember { listGalleryAssets(ctx) }
-    val defaults = listOf(11, 0, 1, 9, 10, 2, 3, 4, 5, 6, 7)
+    val defaults = listOf(11)
 
     ScreenFrame(s("change_bg")) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(32.u)) {
@@ -63,14 +72,14 @@ fun BgScreen(e: Engine) {
             LazyColumn(Modifier.weight(1f).fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.u)) {
                 item { Button(s("pick_device"), Modifier.fillMaxWidth()) { e.pickImage() } }
                 item { Button(s("bg_url"), Modifier.fillMaxWidth()) { e.dlg = com.tayebi.islamiclauncher.Dlg.BgUrl } }
-                item { T(s("bg_defaults"), 26, C.Gold, FontWeight.Bold, Modifier.padding(top = 8.u)) }
-                items(defaults) { k ->
-                    Choice(s("bg_$k"), e.pvKind == k) { e.pvKind = k; e.pvAsset = "" }
-                }
                 item { T(s("bg_gallery"), 26, C.Gold, FontWeight.Bold, Modifier.padding(top = 8.u)) }
                 if (assets.isEmpty()) item { T(s("gallery_empty"), 22, C.Muted) }
                 items(assets) { f ->
                     Choice(prettyName(f), e.pvKind == 12 && e.pvAsset == f) { e.pvKind = 12; e.pvAsset = f }
+                }
+                item { T(s("bg_defaults"), 26, C.Gold, FontWeight.Bold, Modifier.padding(top = 8.u)) }
+                items(defaults) { k ->
+                    Choice(s("bg_$k"), e.pvKind == k) { e.pvKind = k; e.pvAsset = "" }
                 }
                 if (e.pvCustom != null) item {
                     Choice(s("bg_8"), e.pvKind == 8) { e.pvKind = 8 }
