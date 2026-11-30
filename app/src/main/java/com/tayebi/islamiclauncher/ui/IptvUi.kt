@@ -386,6 +386,7 @@ private fun PinDialog(e: Engine) {
     val st = e.iptv
     var v by remember { mutableStateOf("") }
     val mode = st.pinDialog
+    val wrong = ts("رمز خاطئ", "PIN incorrect", "Wrong PIN")
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(200); runCatching { fr.requestFocus() } }
     DialogShell(if (mode == "set") ts("تعيين رمز سري", "Définir un PIN", "Set PIN") else ts("أدخل الرمز السري", "Entrez le PIN", "Enter PIN"), { st.pinDialog = "" }, 700) {
@@ -394,7 +395,7 @@ private fun PinDialog(e: Engine) {
         Button(ts("موافق", "OK", "OK"), Modifier.fillMaxWidth()) {
             if (mode == "set") {
                 if (v.length >= 4) { st.setPin(v); st.pinDialog = ""; e.toast(e.t("saved")) } else e.toast("PIN ≥ 4")
-            } else if (v == st.pin) { st.adultUnlocked = true; st.pinDialog = "" } else e.toast(ts("رمز خاطئ", "PIN incorrect", "Wrong PIN"))
+            } else if (v == st.pin) { st.adultUnlocked = true; st.pinDialog = "" } else e.toast(wrong)
         }
     }
 }
@@ -411,6 +412,8 @@ private fun SubDialog(e: Engine) {
     var pass by remember { mutableStateOf(ed?.pass.orEmpty()) }
     var epg by remember { mutableStateOf(if (ed?.type == "xtream") "" else ed?.epg.orEmpty()) }
     var err by remember { mutableStateOf("") }
+    val fillMsg = ts("أكمل الحقول", "Complétez les champs", "Fill in all fields")
+    val httpMsg = ts("الرابط يجب أن يبدأ بـ http", "L'URL doit commencer par http", "URL must start with http")
     val close = { st.addDialog = false; st.editSub = null }
     DialogShell(if (ed != null) ts("تعديل الاشتراك", "Modifier l'abonnement", "Edit subscription") else ts("إضافة اشتراك", "Ajouter un abonnement", "Add subscription"), { close() }, 1000) {
         Tabs(listOf("M3U / M3U8 URL", "Xtream Codes"), type) { type = it }
@@ -429,8 +432,8 @@ private fun SubDialog(e: Engine) {
             Button(if (st.busy.isNotEmpty()) "…" else ts("اختبار وحفظ", "Tester et enregistrer", "Test & save"), Modifier.weight(1f)) {
                 if (st.busy.isNotEmpty()) return@Button
                 val u = url.trim()
-                if (u.isBlank() || (type == 1 && (user.isBlank() || pass.isBlank()))) { err = ts("أكمل الحقول", "Complétez les champs", "Fill in all fields"); return@Button }
-                if (type == 0 && !u.startsWith("http", true)) { err = ts("الرابط يجب أن يبدأ بـ http", "L'URL doit commencer par http", "URL must start with http"); return@Button }
+                if (u.isBlank() || (type == 1 && (user.isBlank() || pass.isBlank()))) { err = fillMsg; return@Button }
+                if (type == 0 && !u.startsWith("http", true)) { err = httpMsg; return@Button }
                 err = ""
                 val sub = IptvSub(ed?.id.orEmpty(), name.ifBlank { if (type == 1) "Xtream" else "M3U" }, if (type == 1) "xtream" else "m3u", u, user.trim(), pass.trim(), epg.trim())
                 st.addSub(sub) { r -> if (r == null) { close(); e.toast(e.t("saved")) } else err = st.errText(r) }
@@ -454,6 +457,7 @@ private fun OptRow(label: String, value: String, onClick: () -> Unit) {
 @Composable
 private fun IptvSettings(e: Engine) {
     val st = e.iptv
+    val applyMsg = ts("يُطبَّق بعد تحديث القائمة", "Appliqué après actualisation", "Applies after refresh")
     val on = ts("مفعّل", "Activé", "On"); val off = ts("متوقف", "Désactivé", "Off")
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.u)) {
         item { T(ts("الاشتراكات", "Abonnements", "Subscriptions"), 30, Blue, FontWeight.Bold) }
@@ -498,7 +502,7 @@ private fun IptvSettings(e: Engine) {
         }
         item {
             OptRow(ts("صيغة بث Xtream", "Format Xtream", "Xtream live format"), if (st.xtFormat == "ts") "MPEG-TS" else "HLS (m3u8)") {
-                st.xtFormat = if (st.xtFormat == "ts") "m3u8" else "ts"; st.setStr("iptv_fmt", st.xtFormat); e.toast(ts("يُطبَّق بعد تحديث القائمة", "Appliqué après actualisation", "Applies after refresh"))
+                st.xtFormat = if (st.xtFormat == "ts") "m3u8" else "ts"; st.setStr("iptv_fmt", st.xtFormat); e.toast(applyMsg)
             }
         }
         item { OptRow(ts("تشغيل آخر قناة عند الفتح", "Reprendre la dernière chaîne", "Resume last channel on open"), if (st.resumeLast) on else off) { st.resumeLast = !st.resumeLast; st.setBool("iptv_autolast", st.resumeLast) } }
@@ -551,6 +555,8 @@ fun IptvPlayerOverlay(e: Engine) {
     var touch by remember { mutableStateOf(0) }
     var bright by remember { mutableStateOf(-1f) }
     val live = item.kind == "live"
+    val offLbl = ts("إيقاف", "Désactivé", "Off")
+    val autoLbl = ts("تلقائي", "Auto", "Auto")
 
     LaunchedEffect(item.key) { while (true) { st.poll(); delay(1000) } }
     LaunchedEffect(st.overlay, st.status) {
@@ -638,8 +644,8 @@ fun IptvPlayerOverlay(e: Engine) {
                 }
             }
             IOverlay.Audio -> TrackPanel(ts("الصوت", "Audio", "Audio"), { st.audioOpts() }, Modifier.align(Alignment.CenterEnd))
-            IOverlay.Subs -> TrackPanel(ts("الترجمة", "Sous-titres", "Subtitles"), { st.subOpts(ts("إيقاف", "Désactivé", "Off")) }, Modifier.align(Alignment.CenterEnd))
-            IOverlay.Quality -> TrackPanel(ts("الجودة", "Qualité", "Quality"), { st.qualityOpts(ts("تلقائي", "Auto", "Auto")) }, Modifier.align(Alignment.CenterEnd),
+            IOverlay.Subs -> TrackPanel(ts("الترجمة", "Sous-titres", "Subtitles"), { st.subOpts(offLbl) }, Modifier.align(Alignment.CenterEnd))
+            IOverlay.Quality -> TrackPanel(ts("الجودة", "Qualité", "Quality"), { st.qualityOpts(autoLbl) }, Modifier.align(Alignment.CenterEnd),
                 if (st.useVlc) ts("الجودة تلقائية في مشغّل VLC", "Qualité automatique avec VLC", "Quality is automatic in VLC") else null)
             else -> {}
         }
