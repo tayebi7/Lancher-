@@ -15,6 +15,7 @@ jobs:
           f=$(gh api repos/OpenITI/RELEASE/contents/metadata -q '[.[]|select(.name|endswith(".tsv"))|.name]|sort|last')
           echo "metadata: $f"
           curl -sL -m 180 -o /tmp/meta.tsv "https://raw.githubusercontent.com/OpenITI/RELEASE/master/metadata/$f"
+          mkdir -p data
           python3 ci/make_catalog.py /tmp/meta.tsv data/library_catalog.json
           ls -la data/library_catalog.json
         env:
