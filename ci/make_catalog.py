@@ -41,7 +41,8 @@ def clean_author(a):
         return ""
     short = [p for p in parts if len(p) <= 45]
     a = min(short, key=len) if short else parts[0]
-    return re.sub(r"\s*\(المتوفى.*?\)", "", a)[:70]
+    a = re.sub(r"\s*\(المتوفى.*?\)", "", a)
+    return a.split("،")[0].strip()[:60]
 
 best = {}
 for r in rows[1:]:
@@ -71,7 +72,7 @@ for book, (score, r) in best.items():
         z = int(r[ix["char_length"]])
     except ValueError:
         z = 0
-    if z < 3000:
+    if z < 3000 or z > 12_000_000 or r[ix["version_uri"]].startswith("MS"):
         continue
     title = clean_title(r[ix["title_ar"]])
     if not title:
