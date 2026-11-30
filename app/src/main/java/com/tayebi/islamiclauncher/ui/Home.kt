@@ -65,6 +65,7 @@ fun Sidebar(e: Engine) {
         SideItem(Screen.Weather, "⛅", "weather"),
         SideItem(Screen.Radio, "📻", "radio"),
         SideItem(Screen.Currency, "💱", "currency"),
+        SideItem(Screen.Iptv, "📡", "iptv"),
         SideItem(Screen.Channels, "📺", "channels"),
         SideItem(Screen.Podcast, "🎙", "podcast"),
         SideItem(Screen.Cameras, "📷", "cameras"),
@@ -75,28 +76,34 @@ fun Sidebar(e: Engine) {
         SideItem(Screen.Settings, "⚙️", "settings"),
         SideItem(Screen.About, "ℹ️", "about")
     )
-    androidx.compose.foundation.lazy.LazyColumn(
-        Modifier.width(210.u).fillMaxHeight(),
-        contentPadding = PaddingValues(top = 66.u, bottom = 56.u, start = 14.u, end = 14.u),
-        verticalArrangement = Arrangement.spacedBy(4.u)
-    ) {
-        items(items.size) { idx ->
-            val item = items[idx]
-            val sel = item.sc != null && e.screen == item.sc
-            FocusBox(
-                Modifier.fillMaxWidth().height(62.u),
-                shape = RoundedCornerShape(20.u),
-                bg = if (sel) C.Gold.copy(alpha = 0.92f) else Color(0x99081A3C),
-                focusBg = if (sel) C.GoldSoft else C.PanelFocus,
-                focusScale = 1.04f,
-                onClick = { if (item.action != null) item.action.invoke() else e.go(item.sc!!) }
-            ) {
-                Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                    T(item.icon, 18, if (sel) C.Navy else C.GoldSoft)
-                    T(s(item.key), 15, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
+    val ls = androidx.compose.foundation.lazy.rememberLazyListState()
+    Box(Modifier.width(250.u).fillMaxHeight()) {
+        androidx.compose.foundation.lazy.LazyColumn(
+            Modifier.fillMaxSize(),
+            state = ls,
+            contentPadding = PaddingValues(top = 70.u, bottom = 60.u, start = 14.u, end = 14.u),
+            verticalArrangement = Arrangement.spacedBy(8.u)
+        ) {
+            items(items.size) { idx ->
+                val item = items[idx]
+                val sel = item.sc != null && e.screen == item.sc
+                FocusBox(
+                    Modifier.fillMaxWidth().height(92.u),
+                    shape = RoundedCornerShape(22.u),
+                    bg = if (sel) C.Gold.copy(alpha = 0.92f) else Color(0x99081A3C),
+                    focusBg = if (sel) C.GoldSoft else C.PanelFocus,
+                    focusScale = 1.04f,
+                    onClick = { if (item.action != null) item.action.invoke() else e.go(item.sc!!) }
+                ) {
+                    Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        T(item.icon, 36, if (sel) C.Navy else C.GoldSoft)
+                        T(s(item.key), 21, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
+                    }
                 }
             }
         }
+        if (ls.canScrollBackward) T("▲", 22, C.Gold, modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.u))
+        if (ls.canScrollForward) T("▼", 22, C.Gold, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 36.u))
     }
 }
 
@@ -339,6 +346,7 @@ fun BottomCards(e: Engine) {
         FeatureCard(s("quran"), s("read_listen"), "📖", quranBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Quran) }
         FeatureCard(s("hadith"), s("read_search"), "📜", hadithBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Hadith) }
         FeatureCard(s("languages"), s("languages_short"), "🌍", langBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Languages) }
+        FeatureCard("IPTV PLAYER", "M3U · Xtream · EPG", "📡", Brush.horizontalGradient(listOf(Color(0xE61452B8), Color(0xE6071A3E))), Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Iptv) }
     }
 }
 
@@ -363,8 +371,10 @@ fun HomeScreen(e: Engine) {
         TopBar(e)
         Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
             LibraryCard(e, Modifier.weight(0.27f).fillMaxHeight())
-            Box(Modifier.weight(0.43f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
-                SnapshotTile(e, Modifier.size(width = 280.u, height = 160.u))
+            Column(Modifier.weight(0.43f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+                WeatherCard(e, Modifier.fillMaxWidth().weight(1f))
+                Spacer(Modifier.height(10.u))
+                SnapshotTile(e, Modifier.size(width = 280.u, height = 120.u))
             }
             PrayerPanel(e, Modifier.weight(0.30f).fillMaxHeight())
         }

@@ -57,6 +57,7 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
                         Screen.Settings -> SettingsScreen(e)
                         Screen.Background -> BgScreen(e)
                         Screen.About -> AboutScreen(e)
+                        Screen.Iptv -> IptvScreen(e)
                     }
                 }
             }
@@ -75,6 +76,7 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
             }
             e.news.reading?.let { NewsReaderDialog(e, it) }
             VideoOverlay(e)
+            IptvPlayerOverlay(e)
             AlarmRingOverlay(e)
             e.alertBanner?.let { msg ->
                 Box(Modifier.fillMaxSize().padding(top = 18.u), contentAlignment = Alignment.TopCenter) {

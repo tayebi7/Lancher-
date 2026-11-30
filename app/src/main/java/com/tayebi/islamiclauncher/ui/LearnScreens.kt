@@ -21,35 +21,63 @@ import androidx.compose.ui.text.style.TextAlign
 import com.tayebi.islamiclauncher.Engine
 import com.tayebi.islamiclauncher.R
 import com.tayebi.islamiclauncher.Screen
+import com.tayebi.islamiclauncher.data.HadithRepo
 import com.tayebi.islamiclauncher.data.LanguageData
 import com.tayebi.islamiclauncher.data.TafsirRepo
 
 // ───────────── المكتبة الإسلامية ─────────────
 @Composable
 fun LibraryScreen(e: Engine) {
-    val tiles = listOf(
-        Triple(Screen.Quran, "📖", s("quran")),
-        Triple(Screen.Tafsir, "📚", s("tafsir")),
-        Triple(Screen.Hadith, "📜", s("hadith")),
-        Triple(Screen.Adhkar, "📿", s("adhkar")),
-        Triple(Screen.Names, "✨", s("names"))
-    )
+    val lang = com.tayebi.islamiclauncher.ui.LocalLang.current
+    val spines = listOf(0xFF0E5A46, 0xFF123B7A, 0xFF6B3F12, 0xFF4A1F5E, 0xFF7A1C2B, 0xFF0F4C5C, 0xFF3D4F12, 0xFF5B3A1E)
     ScreenFrame(s("library")) {
-        Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(30.u)) {
-            Image(
-                painterResource(R.drawable.library_cover), null,
-                Modifier.weight(0.34f).fillMaxHeight().clip(RoundedCornerShape(26.u)), contentScale = ContentScale.Fit
-            )
-            Column(Modifier.weight(0.66f), verticalArrangement = Arrangement.spacedBy(16.u)) {
-                T(s("library_sub"), 24, C.GoldSoft, maxLines = 2)
-                LazyVerticalGrid(GridCells.Fixed(2), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(16.u), verticalArrangement = Arrangement.spacedBy(16.u)) {
-                    items(tiles) { (sc, ic, name) ->
-                        FocusBox(Modifier.height(190.u), onClick = { e.go(sc) }) {
+        LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(18.u)) {
+            item { T(s("lib_sacred"), 28, C.Gold, FontWeight.Bold) }
+            item {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.u)) {
+                    listOf(
+                        Triple(Screen.Quran, "📖", s("quran")),
+                        Triple(Screen.Tafsir, "📚", s("tafsir")),
+                        Triple(Screen.Adhkar, "📿", s("adhkar")),
+                        Triple(Screen.Names, "✨", s("names"))
+                    ).forEach { (sc, ic, name) ->
+                        FocusBox(Modifier.weight(1f).height(150.u), onClick = { e.go(sc) }) {
                             Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                                T(ic, 70)
-                                T(name, 38, C.White, FontWeight.Bold, maxLines = 1)
+                                T(ic, 54)
+                                T(name, 28, C.White, FontWeight.Bold, maxLines = 1)
                             }
                         }
+                    }
+                }
+            }
+            item { T(s("lib_hadith_books") + "  (" + HadithRepo.EDITIONS.size + ")", 28, C.Gold, FontWeight.Bold) }
+            val eds = HadithRepo.EDITIONS
+            items(eds.chunked(4).size) { row ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.u)) {
+                    eds.chunked(4)[row].forEachIndexed { i, ed ->
+                        val idx = row * 4 + i
+                        FocusBox(
+                            Modifier.weight(1f).height(210.u),
+                            bg = Color(spines[idx % spines.size]).copy(alpha = 0.85f),
+                            focusBg = Color(spines[idx % spines.size]),
+                            onClick = { e.h.openEdition(ed); e.go(Screen.Hadith) }
+                        ) {
+                            Column(Modifier.fillMaxSize().padding(14.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                                T("📕", 48)
+                                Spacer(Modifier.height(8.u))
+                                T(if (lang == "ar") ed.ar else ed.en, 26, C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 2)
+                            }
+                        }
+                    }
+                    repeat(4 - eds.chunked(4)[row].size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
+            item {
+                FocusBox(Modifier.fillMaxWidth().height(90.u), onClick = { e.h.view = com.tayebi.islamiclauncher.HView.Favs; e.go(Screen.Hadith) }) {
+                    Row(Modifier.fillMaxSize().padding(horizontal = 24.u), verticalAlignment = Alignment.CenterVertically) {
+                        T("⭐", 36)
+                        Spacer(Modifier.width(14.u))
+                        T(s("lib_saved") + "  (" + e.h.favs.size + ")", 28, C.White, FontWeight.Bold)
                     }
                 }
             }

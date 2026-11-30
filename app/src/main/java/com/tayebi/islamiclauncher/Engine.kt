@@ -45,7 +45,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.coroutines.resume
 
-enum class Screen { Home, Apps, Weather, Radio, Currency, Channels, Podcast, Cameras, Alarm, News, Favorites, Settings, About, Prayer, Quran, Hadith, Reciters, Names, Adhkar, Scores, Library, Tafsir, Languages, Background }
+enum class Screen { Home, Apps, Weather, Radio, Currency, Channels, Podcast, Cameras, Alarm, News, Favorites, Settings, About, Prayer, Quran, Hadith, Reciters, Names, Adhkar, Scores, Library, Tafsir, Languages, Background, Iptv }
 enum class CityTarget { Prayer, Weather }
 val SMARTTUBE = listOf("com.teamsmart.videomanager.tv", "com.liskovsoft.smarttubetv.beta")
 
@@ -87,6 +87,7 @@ class Engine(val app: Application) {
     val scores = ScoresState(this)
     val channels = ChannelState(this)
     val podcast = PodcastState(this)
+    val iptv = IptvState(this)
     val cameras = CameraState(this)
     val alarms = AlarmState(this)
     val tafsir = TafsirState(this)
@@ -95,6 +96,7 @@ class Engine(val app: Application) {
     var alertBanner by mutableStateOf<String?>(null)
     private var alertToken = 0
     var notifPermLauncher: (() -> Unit)? = null
+    var pickFileLauncher: (() -> Unit)? = null
 
     fun showAlert(msg: String) {
         alertBanner = msg
@@ -278,6 +280,7 @@ class Engine(val app: Application) {
         if (sc == Screen.News) news.load()
         if (sc == Screen.Currency) currency.load()
         if (sc == Screen.Channels) channels.load()
+        if (sc == Screen.Iptv) iptv.onOpen()
         if (sc == Screen.Weather && weather == null) refreshWeather()
         if (sc == Screen.Tafsir || sc == Screen.Names) q.loadChapters()
         if (sc == Screen.Scores) { s.sp.edit().putBoolean("scores_used", true).apply(); scores.load(); if (s.goalAlerts.value) notifPermLauncher?.invoke() }
@@ -285,6 +288,7 @@ class Engine(val app: Application) {
 
     fun back() {
         when {
+            screen == Screen.Iptv && iptv.onBack() -> {}
             channels.playing != null -> channels.stop()
             screen == Screen.Cameras && (cameras.editing >= 0 || cameras.full >= 0) -> { if (cameras.editing >= 0) cameras.editing = -1 else cameras.full = -1 }
             screen == Screen.Alarm && alarms.editing != null -> alarms.editing = null

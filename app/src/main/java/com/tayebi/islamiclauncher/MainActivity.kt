@@ -33,6 +33,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private val filePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) engine.iptv.importUri(uri)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         try {
@@ -45,6 +49,13 @@ class MainActivity : ComponentActivity() {
         engine.pickImageLauncher = {
             try {
                 imagePicker.launch(arrayOf("image/png", "image/jpeg", "image/webp"))
+            } catch (e: Exception) {
+                engine.toast(engine.t("no_file_browser"))
+            }
+        }
+        engine.pickFileLauncher = {
+            try {
+                filePicker.launch(arrayOf("*/*"))
             } catch (e: Exception) {
                 engine.toast(engine.t("no_file_browser"))
             }

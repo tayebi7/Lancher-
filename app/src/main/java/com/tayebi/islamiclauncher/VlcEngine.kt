@@ -48,4 +48,19 @@ class VlcEngine(private val ctx: Context) {
     }
 
     fun stop() { runCatching { mp?.stop() } }
+
+    val time: Long get() = runCatching { mp?.time ?: 0L }.getOrDefault(0L)
+    val length: Long get() = runCatching { mp?.length ?: 0L }.getOrDefault(0L)
+    val playing: Boolean get() = runCatching { mp?.isPlaying == true }.getOrDefault(false)
+    fun seekTo(ms: Long) { runCatching { mp?.time = ms } }
+    fun pause() { runCatching { mp?.pause() } }
+    fun resume() { runCatching { mp?.play() } }
+    fun setVolume(v: Int) { runCatching { mp?.volume = v } }
+    /** (id, اسم) */
+    fun audioTracks(): List<Pair<Int, String>> = runCatching { mp?.audioTracks?.map { it.id to it.name } }.getOrNull().orEmpty()
+    fun spuTracks(): List<Pair<Int, String>> = runCatching { mp?.spuTracks?.map { it.id to it.name } }.getOrNull().orEmpty()
+    fun audioTrack(): Int = runCatching { mp?.audioTrack ?: -1 }.getOrDefault(-1)
+    fun spuTrack(): Int = runCatching { mp?.spuTrack ?: -1 }.getOrDefault(-1)
+    fun setAudioTrack(id: Int) { runCatching { mp?.audioTrack = id } }
+    fun setSpuTrack(id: Int) { runCatching { mp?.spuTrack = id } }
 }
