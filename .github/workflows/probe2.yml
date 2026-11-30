@@ -1,0 +1,43 @@
+name: probe2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir out; cd out
+          c() { curl -sL -m 60 -A "IslamicSmartTVLauncher/1.0" "$2" -o "$1" || echo "FAIL $1" > "$1"; }
+          # ESPN leagues via core API
+          c core_leagues.json "https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000"
+          python3 - <<'PY'
+          import json,re
+          d=json.load(open('core_leagues.json'))
+          refs=[i['$ref'] for i in d.get('items',[])]
+          open('slugs.txt','w').write("\n".join(re.search(r'/leagues/([^?]+)',r).group(1) for r in refs))
+          print(len(refs))
+          PY
+          # names + scoreboard status for each slug
+          cat slugs.txt | xargs -P 12 -I{} sh -c 'n=$(curl -sL -m 30 "https://site.api.espn.com/apis/site/v2/sports/soccer/{}/scoreboard" | python3 -c "import sys,json
+          try:
+            d=json.load(sys.stdin); l=d[\"leagues\"][0]; print(l.get(\"name\"),\"|\",l.get(\"abbreviation\"),\"|\",len(d.get(\"events\",[])))
+          except Exception as e: print(\"ERR\")"); echo "{} | $n"' > scoreboards.txt
+          grep -v ERR scoreboards.txt | wc -l
+          # standings sample
+          for s in ksa.1 egy.1 mar.1 tur.1 uae.1 qat.1 irq.1 caf.champions; do c st_$s.json "https://site.api.espn.com/apis/v2/sports/soccer/$s/standings"; done
+          # OpenITI
+          gh api repos/OpenITI/RELEASE/contents > oiti_root.json || echo fail > oiti_root.json
+          gh api repos/OpenITI/RELEASE/releases/latest > oiti_rel.json || true
+          gh api repos/OpenITI/RELEASE/branches > oiti_br.json || true
+          for f in *; do echo "$f $(stat -c%s $f)"; done > sizes.txt
+      - name: Publish
+        run: |
+          cd out; git init -q; git checkout -q -b probe2
+          git config user.name ci; git config user.email ci@example.com
+          for f in *; do case $f in *.txt|oiti*) ;; *) head -c 30000 "$f" > "$f.head"; rm "$f";; esac; done
+          git add -A; git commit -qm probe
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe2
