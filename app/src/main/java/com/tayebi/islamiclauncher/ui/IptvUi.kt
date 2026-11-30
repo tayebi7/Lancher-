@@ -394,7 +394,7 @@ private fun PinDialog(e: Engine) {
         Spacer(Modifier.height(16.u))
         Button(ts("موافق", "OK", "OK"), Modifier.fillMaxWidth()) {
             if (mode == "set") {
-                if (v.length >= 4) { st.setPin(v); st.pinDialog = ""; e.toast(e.t("saved")) } else e.toast("PIN ≥ 4")
+                if (v.length >= 4) { st.changePin(v); st.pinDialog = ""; e.toast(e.t("saved")) } else e.toast("PIN ≥ 4")
             } else if (v == st.pin) { st.adultUnlocked = true; st.pinDialog = "" } else e.toast(wrong)
         }
     }
@@ -517,7 +517,7 @@ private fun IptvSettings(e: Engine) {
         item { OptRow(ts("الرمز السري", "Code PIN", "PIN"), if (st.pin.isBlank()) off else "••••") { st.pinDialog = "set" } }
         if (st.pin.isNotBlank()) {
             item { OptRow(ts("قفل الوحدة بالرمز", "Verrouiller le module", "Lock module with PIN"), if (st.lockModule) on else off) { st.lockModule = !st.lockModule; st.setBool("iptv_lockmod", st.lockModule) } }
-            item { OptRow(ts("إلغاء الرمز", "Supprimer le PIN", "Remove PIN"), "✕") { st.setPin(""); st.adultUnlocked = false } }
+            item { OptRow(ts("إلغاء الرمز", "Supprimer le PIN", "Remove PIN"), "✕") { st.changePin(""); st.adultUnlocked = false } }
             item { OptRow(ts("فتح الفئات المحجوبة", "Déverrouiller les catégories", "Unlock hidden groups"), if (st.adultUnlocked) on else "🔒") { if (st.adultUnlocked) st.adultUnlocked = false else st.pinDialog = "unlock" } }
         }
         item { Spacer(Modifier.height(6.u)); T(ts("نسخ احتياطي", "Sauvegarde", "Backup"), 30, Blue, FontWeight.Bold) }
@@ -697,9 +697,9 @@ private fun ControlsBar(e: Engine, i: IptvItem, live: Boolean, playReq: FocusReq
             if (live) item { PBtn("⏮") { st.zap(-1) } } else item { PBtn("⏪ 10") { st.seekBy(-10_000) } }
             item { PBtn(if (st.isPaused) "▶" else "⏸", playReq) { st.togglePause() } }
             if (live) item { PBtn("⏭") { st.zap(1) } } else item { PBtn("10 ⏩") { st.seekBy(10_000) } }
-            item { PBtn("🔉") { st.setVolume(st.volume - 0.1f) } }
+            item { PBtn("🔉") { st.changeVolume(st.volume - 0.1f) } }
             item { T("${(st.volume * 100).toInt()}%", 22, Color.White, modifier = Modifier.padding(top = 18.u)) }
-            item { PBtn("🔊") { st.setVolume(st.volume + 0.1f) } }
+            item { PBtn("🔊") { st.changeVolume(st.volume + 0.1f) } }
             item { PBtn("☀−") { setBright((if (bright < 0) 0.7f else bright) - 0.1f) } }
             item { PBtn("☀+") { setBright((if (bright < 0) 0.7f else bright) + 0.1f) } }
             item { PBtn("🎧") { st.overlay = IOverlay.Audio } }

@@ -282,7 +282,7 @@ class IptvState(private val e: Engine) {
     private val adultWords = listOf("xxx", "adult", "porn", "18+", "+18", "sex", "للكبار", "erotic")
     fun isAdult(g: String) = adultWords.any { g.lowercase().contains(it) }
     fun hidden(g: String) = pin.isNotBlank() && !adultUnlocked && isAdult(g)
-    fun setPin(p: String) { pin = p; setStr("iptv_pin", p); if (p.isBlank()) { lockModule = false; setBool("iptv_lockmod", false) } }
+    fun changePin(p: String) { pin = p; setStr("iptv_pin", p); if (p.isBlank()) { lockModule = false; setBool("iptv_lockmod", false) } }
     val needsPin: Boolean get() = lockModule && pin.isNotBlank() && !sessionOk
 
     // ───── التنقل ─────
@@ -475,7 +475,7 @@ class IptvState(private val e: Engine) {
         play(n, queue)
     }
 
-    fun setVolume(v: Float) {
+    fun changeVolume(v: Float) {
         volume = v.coerceIn(0f, 1f)
         if (useVlc) vlc.setVolume((volume * 100).toInt()) else _exo?.volume = volume
     }
@@ -585,7 +585,7 @@ class IptvState(private val e: Engine) {
                 playerMode = st.optString("player", "auto"); setStr("iptv_player", playerMode)
                 buffer = st.optString("buffer", "normal"); setStr("iptv_buffer", buffer)
                 autoHours = st.optInt("auto", 12); setInt("iptv_auto", autoHours)
-                setPin(st.optString("pin")); lockModule = st.optBoolean("lock"); setBool("iptv_lockmod", lockModule)
+                changePin(st.optString("pin")); lockModule = st.optBoolean("lock"); setBool("iptv_lockmod", lockModule)
                 resumeLast = st.optBoolean("autolast"); setBool("iptv_autolast", resumeLast)
                 xtFormat = st.optString("fmt", "ts"); setStr("iptv_fmt", xtFormat)
                 cardSize = st.optInt("card", 1); setInt("iptv_card", cardSize)
