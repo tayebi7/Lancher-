@@ -19,7 +19,7 @@ grep -E "FATAL|AndroidRuntime|Engine|islamiclauncher" out/logcat_full.txt | head
 echo "=========== PID ==========="
 cat out/pid.txt
 # move focus around and capture more screens
-for sc in Home Library Iptv Languages Tafsir Weather Channels Podcast Cameras Alarm Radio Currency News Scores About Settings Background Apps; do
+for sc in Home Library Iptv Languages Tafsir Weather Podcast Cameras Alarm Radio Currency News Scores About Settings Background Apps; do
   adb shell am start -n $PKG/.MainActivity --es screen $sc
   sleep 8
   adb exec-out screencap -p > out/screenshot-$sc.png

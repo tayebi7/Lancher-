@@ -1,6 +1,12 @@
 package com.tayebi.islamiclauncher.ui
 
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -68,7 +74,7 @@ fun Sidebar(e: Engine) {
         SideItem(Screen.Radio, "📻", "radio"),
         SideItem(Screen.Currency, "💱", "currency"),
         SideItem(Screen.Iptv, "📡", "iptv"),
-        SideItem(Screen.Channels, "📺", "channels"),
+        SideItem(null, "📺", "dz1") { e.ytChannel = com.tayebi.islamiclauncher.data.Channel("القناة الجزائرية الأولى", "https://youtu.be/Btl1DHYwLf0", "https://i.imgur.com/F0DOrxX.png", "dz1") },
         SideItem(Screen.Podcast, "🎙", "podcast"),
         SideItem(Screen.Cameras, "📷", "cameras"),
         SideItem(Screen.Alarm, "⏰", "alarm"),
@@ -80,12 +86,35 @@ fun Sidebar(e: Engine) {
     )
     val ls = androidx.compose.foundation.lazy.rememberLazyListState()
     val sc = androidx.compose.runtime.rememberCoroutineScope()
+    val reqs = remember { List(items.size) { FocusRequester() } }
+    var cur by remember { mutableStateOf(-1) }
+    // التمرير بالريموت: LazyColumn لا يُنشئ العناصر المخفية، لذلك نمرّر يدوياً ثم ننقل التركيز
+    fun move(delta: Int): Boolean {
+        val t = cur + delta
+        if (cur < 0 || t < 0 || t >= items.size) return false
+        sc.launch {
+            val vis = ls.layoutInfo.visibleItemsInfo
+            val first = vis.firstOrNull()?.index ?: 0
+            val last = vis.lastOrNull()?.index ?: 0
+            if (t > last - 0 || t < first + 0 || (delta > 0 && t >= last) || (delta < 0 && t <= first)) {
+                ls.animateScrollToItem((if (delta > 0) t - (last - first - 1) else t - 1).coerceAtLeast(0))
+            }
+            delay(60)
+            runCatching { reqs[t].requestFocus() }
+        }
+        return true
+    }
     Column(Modifier.width(250.u).fillMaxHeight().padding(top = 52.u, bottom = 46.u)) {
-        if (ls.canScrollBackward) FocusBox(Modifier.fillMaxWidth().height(40.u).padding(horizontal = 14.u), shape = RoundedCornerShape(14.u), onClick = { sc.launch { ls.animateScrollBy(-380f) } }) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("▲", 22, C.Gold) }
-        } else Spacer(Modifier.height(40.u))
+        Box(Modifier.fillMaxWidth().height(40.u), contentAlignment = Alignment.Center) { if (ls.canScrollBackward) T("▲", 24, C.Gold) }
         androidx.compose.foundation.lazy.LazyColumn(
-            Modifier.weight(1f).fillMaxWidth(),
+            Modifier.weight(1f).fillMaxWidth().onPreviewKeyEvent { ev ->
+                if (ev.type != KeyEventType.KeyDown) false
+                else when (ev.key) {
+                    Key.DirectionDown -> move(1)
+                    Key.DirectionUp -> move(-1)
+                    else -> false
+                }
+            },
             state = ls,
             contentPadding = PaddingValues(top = 6.u, bottom = 6.u, start = 14.u, end = 14.u),
             verticalArrangement = Arrangement.spacedBy(8.u)
@@ -94,23 +123,22 @@ fun Sidebar(e: Engine) {
                 val item = items[idx]
                 val sel = item.sc != null && e.screen == item.sc
                 FocusBox(
-                    Modifier.fillMaxWidth().height(92.u),
+                    Modifier.fillMaxWidth().height(100.u).onFocusChanged { if (it.isFocused || it.hasFocus) cur = idx },
                     shape = RoundedCornerShape(22.u),
                     bg = if (sel) C.Gold.copy(alpha = 0.92f) else Color(0x99081A3C),
                     focusBg = if (sel) C.GoldSoft else C.PanelFocus,
                     focusScale = 1.04f,
+                    requester = reqs[idx],
                     onClick = { if (item.action != null) item.action.invoke() else e.go(item.sc!!) }
                 ) {
                     Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        T(item.icon, 36, if (sel) C.Navy else C.GoldSoft)
-                        T(s(item.key), 21, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
+                        T(item.icon, 40, if (sel) C.Navy else C.GoldSoft)
+                        T(s(item.key), 22, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
                     }
                 }
             }
         }
-        if (ls.canScrollForward) FocusBox(Modifier.fillMaxWidth().height(40.u).padding(horizontal = 14.u), shape = RoundedCornerShape(14.u), onClick = { sc.launch { ls.animateScrollBy(380f) } }) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("▼", 22, C.Gold) }
-        } else Spacer(Modifier.height(40.u))
+        Box(Modifier.fillMaxWidth().height(40.u), contentAlignment = Alignment.Center) { if (ls.canScrollForward) T("▼", 24, C.Gold) }
     }
 }
 
@@ -390,11 +418,12 @@ fun HomeScreen(e: Engine) {
     Column(Modifier.fillMaxSize().padding(start = 34.u, end = 34.u, top = 56.u, bottom = 66.u)) {
         TopBar(e)
         Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
-            LibraryCard(e, Modifier.weight(0.27f).fillMaxHeight())
-            Column(Modifier.weight(0.43f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                WeatherCard(e, Modifier.fillMaxWidth().weight(1f))
-                Spacer(Modifier.height(10.u))
-                SnapshotTile(e, Modifier.size(width = 280.u, height = 120.u))
+            Column(Modifier.weight(0.28f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.u)) {
+                WeatherCard(e, Modifier.fillMaxWidth().weight(0.52f))
+                LibraryCard(e, Modifier.fillMaxWidth().weight(0.48f))
+            }
+            Box(Modifier.weight(0.42f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                SnapshotTile(e, Modifier.size(width = 280.u, height = 110.u))
             }
             PrayerPanel(e, Modifier.weight(0.30f).fillMaxHeight())
         }

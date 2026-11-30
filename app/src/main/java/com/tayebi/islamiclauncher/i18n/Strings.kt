@@ -99,6 +99,7 @@ private val S: Map<String, Array<String>> = mapOf(
     "ch_religious" to L("دينية", "Religieuses", "Religious"),
     "ch_sports" to L("رياضية", "Sport", "Sports"),
     "channel_unavailable" to L("القناة غير متاحة حالياً", "Chaîne indisponible", "Channel unavailable"),
+    "dz1" to L("القناة الجزائرية الأولى", "Algérie 1ère chaîne", "Algerian 1st Channel"),
     "channels" to L("القنوات", "Chaînes", "Channels"),
     "custom_days" to L("أيام محددة", "Jours précis", "Specific days"),
     "daily" to L("يومي", "Tous les jours", "Daily"),

@@ -489,12 +489,7 @@ private fun IptvSettings(e: Engine) {
                 st.autoHours = when (st.autoHours) { 0 -> 6; 6 -> 12; 12 -> 24; else -> 0 }; st.setInt("iptv_auto", st.autoHours)
             }
         }
-        item { Spacer(Modifier.height(6.u)); T(ts("المشغّل", "Lecteur", "Player"), 30, Blue, FontWeight.Bold) }
-        item {
-            OptRow(ts("المشغّل", "Lecteur", "Player"), when (st.playerMode) { "exo" -> "Media3 (Exo)"; "vlc" -> "VLC"; else -> ts("تلقائي (Exo ثم VLC)", "Auto (Exo puis VLC)", "Auto (Exo → VLC)") }) {
-                st.playerMode = when (st.playerMode) { "auto" -> "exo"; "exo" -> "vlc"; else -> "auto" }; st.setStr("iptv_player", st.playerMode)
-            }
-        }
+        item { Spacer(Modifier.height(6.u)); T(ts("المشغّل (Media3)", "Lecteur (Media3)", "Player (Media3)"), 30, Blue, FontWeight.Bold) }
         item {
             OptRow(ts("ذاكرة التخزين المؤقت", "Mémoire tampon", "Buffer / cache"), when (st.buffer) { "low" -> ts("منخفضة", "Faible", "Low"); "high" -> ts("عالية", "Élevée", "High"); else -> ts("عادية", "Normale", "Normal") }) {
                 st.buffer = when (st.buffer) { "low" -> "normal"; "normal" -> "high"; else -> "low" }; st.setStr("iptv_buffer", st.buffer)
@@ -591,16 +586,13 @@ fun IptvPlayerOverlay(e: Engine) {
             }
             .focusRequesterCompat(root).focusable()
     ) {
-        if (st.useVlc) {
-            DisposableEffect(item.key) { onDispose { st.vlc.detach() } }
-            AndroidView(factory = { c -> org.videolan.libvlc.util.VLCVideoLayout(c).also { l -> l.keepScreenOn = true; st.vlc.attach(l) } }, modifier = Modifier.fillMaxSize())
-        } else AndroidView(
+        AndroidView(
             factory = { c -> PlayerView(c).apply { useController = false; isFocusable = false; resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT; keepScreenOn = true } },
             update = { v -> if (v.player !== st.exo) v.player = st.exo }, modifier = Modifier.fillMaxSize()
         )
 
         // حالة التحميل / إعادة الاتصال / الفشل
-        val loading = st.status == "loading" || (st.useVlc && !st.vlcReady && st.status.isEmpty())
+        val loading = st.status == "loading" || false
         if (st.status.startsWith("retry")) Box(Modifier.align(Alignment.Center).background(Color(0xCC000000), RoundedCornerShape(24.u)).padding(30.u)) {
             T(ts("انقطع البث — إعادة الاتصال ", "Flux interrompu — reconnexion ", "Stream lost — reconnecting ") + st.status.substringAfter(':') + "/4", 32, Color.White)
         } else if (st.status == "failed") Column(Modifier.align(Alignment.Center).background(Color(0xDD000000), RoundedCornerShape(24.u)).padding(36.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.u)) {
@@ -645,8 +637,7 @@ fun IptvPlayerOverlay(e: Engine) {
             }
             IOverlay.Audio -> TrackPanel(ts("الصوت", "Audio", "Audio"), { st.audioOpts() }, Modifier.align(Alignment.CenterEnd))
             IOverlay.Subs -> TrackPanel(ts("الترجمة", "Sous-titres", "Subtitles"), { st.subOpts(offLbl) }, Modifier.align(Alignment.CenterEnd))
-            IOverlay.Quality -> TrackPanel(ts("الجودة", "Qualité", "Quality"), { st.qualityOpts(autoLbl) }, Modifier.align(Alignment.CenterEnd),
-                if (st.useVlc) ts("الجودة تلقائية في مشغّل VLC", "Qualité automatique avec VLC", "Quality is automatic in VLC") else null)
+            IOverlay.Quality -> TrackPanel(ts("الجودة", "Qualité", "Quality"), { st.qualityOpts(autoLbl) }, Modifier.align(Alignment.CenterEnd))
             else -> {}
         }
     }
@@ -684,7 +675,7 @@ private fun ControlsBar(e: Engine, i: IptvItem, live: Boolean, playReq: FocusReq
                 T(i.name, 30, Color.White, FontWeight.Bold, maxLines = 1)
                 st.now(i)?.let { T(it.title, 20, C.GoldSoft, maxLines = 1) }
             }
-            T(if (st.useVlc) "VLC" else "Media3", 18, C.Muted)
+            T("Media3", 18, C.Muted)
         }
         if (!live && st.durMs > 0) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)) {
             T(clock(st.posMs), 22, Color.White)

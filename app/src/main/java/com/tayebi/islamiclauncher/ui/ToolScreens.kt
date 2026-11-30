@@ -85,7 +85,7 @@ fun DhikrPopupLoop(e: Engine) {
         var i = 0
         delay(60_000)
         while (true) {
-            if (e.s.dhikrPopupOn.value && e.screen == com.tayebi.islamiclauncher.Screen.Home && e.channels.playing == null && e.alarms.ringing == null) {
+            if (e.s.dhikrPopupOn.value && e.screen == com.tayebi.islamiclauncher.Screen.Home && e.ytChannel == null && e.alarms.ringing == null) {
                 e.dhikrPopup = list[i++ % list.size]
                 delay(14_000)
                 e.dhikrPopup = null

@@ -45,88 +45,11 @@ private fun keepScreenOnOf(v: android.view.View) { v.keepScreenOn = true }
 
 // ───────────── القنوات التلفزيونية ─────────────
 @Composable
-fun ChannelsScreen(e: Engine) {
-    val c = e.channels
-    ScreenFrame(s("channels")) {
-        Tabs(listOf(s("ch_religious"), s("ch_dz"), s("ch_sp_dz"), s("ch_sp_ar"), s("ch_sp_world"), s("ch_arabic")), c.tab) { c.tab = it }
-        Spacer(Modifier.height(8.u))
-        LaunchedEffect(c.tab) { c.verify() }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.u)) {
-            Button("⟳ " + s("check_links"), Modifier.width(300.u)) { c.recheck() }
-            T(s("source") + ": iptv-org + " + s("my_list") + if (c.checking) "  •  " + s("checking") + " ${c.checkedCount}/${c.checkTotal}" else "", 20, C.GoldSoft, maxLines = 1)
-        }
-        Spacer(Modifier.height(8.u))
-        val list = c.list()
-        when {
-            c.loading && c.data.isEmpty() -> T(s("loading"), 30, C.GoldSoft)
-            c.failed && c.data.isEmpty() -> {
-                T(s("no_data"), 30, C.GoldSoft)
-                Button(s("retry"), Modifier.width(300.u)) { c.load(true) }
-            }
-            list.isEmpty() -> T(s("no_channels"), 28, C.GoldSoft)
-            else -> LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.u), verticalArrangement = Arrangement.spacedBy(14.u)) {
-                items(list, key = { it.url }) { ch ->
-                    FocusBox(Modifier.height(190.u), onClick = { c.play(ch) }) {
-                        Column(Modifier.fillMaxSize().padding(10.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            RemoteImage(ch.logo, Modifier.weight(1f).fillMaxWidth(), fallback = "📺")
-                            Spacer(Modifier.height(6.u))
-                            T(ch.name, 22, C.White, FontWeight.Medium, align = TextAlign.Center, maxLines = 2)
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/** مشغّل القناة بملء الشاشة. زر الرجوع يغلقه. */
-@Composable
 fun VideoOverlay(e: Engine) {
-    val ch = e.channels.playing ?: return
-    if (com.tayebi.islamiclauncher.isYoutube(ch.url)) { YoutubeOverlay(e, ch); return }
-    var info by remember(ch.url) { mutableStateOf(true) }
-    var ready by remember(ch.url) { mutableStateOf(false) }
-    val player = e.channels.player
-    val fr = remember { FocusRequester() }
-    LaunchedEffect(ch.url) { delay(5000); info = false }
-    LaunchedEffect(ch.url) { delay(100); runCatching { fr.requestFocus() } }
-    DisposableEffect(ch.url) {
-        val l = object : Player.Listener {
-            override fun onPlaybackStateChanged(state: Int) { ready = state == Player.STATE_READY }
-        }
-        player.addListener(l)
-        onDispose { player.removeListener(l) }
-    }
-    Box(Modifier.fillMaxSize().background(Color.Black).focusRequesterCompat(fr).focusable().clickable { info = !info }) {
-        if (e.channels.useVlc) {
-            // مشغّل VLC المدمج
-            DisposableEffect(ch.url) { onDispose { e.channels.vlc.detach() } }
-            AndroidView(factory = { ctx ->
-                org.videolan.libvlc.util.VLCVideoLayout(ctx).also { lay -> keepScreenOnOf(lay); e.channels.vlc.attach(lay) }
-            }, modifier = Modifier.fillMaxSize())
-        } else AndroidView(factory = { ctx ->
-            PlayerView(ctx).apply {
-                useController = false
-                isFocusable = false
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                keepScreenOn = true
-                this.player = player
-            }
-        }, modifier = Modifier.fillMaxSize())
-        val shown = if (e.channels.useVlc) e.channels.vlcReady else ready
-        if (!shown) Box(Modifier.align(Alignment.Center)) { T(s("loading"), 40, C.GoldSoft) }
-        if (info) Row(
-            Modifier.align(Alignment.TopCenter).padding(top = 40.u).background(Color(0xCC000000), RoundedCornerShape(30.u)).padding(horizontal = 30.u, vertical = 12.u),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)
-        ) {
-            RemoteImage(ch.logo, Modifier.size(64.u), fallback = "📺")
-            T(ch.name, 34, C.White, FontWeight.Bold, maxLines = 1)
-            T("•  " + s("back_hint"), 22, C.GoldSoft, maxLines = 1)
-        }
-    }
+    val ch = e.ytChannel ?: return
+    YoutubeOverlay(e, ch)
 }
 
-// ───────────── البودكاست ─────────────
 private fun fmtMs(ms: Long): String {
     val t = ms / 1000
     val h = t / 3600
@@ -403,7 +326,7 @@ private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channe
             Button(s("open_youtube"), Modifier.width(380.u), fr) {
                 try {
                     ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                    e.channels.stop()
+                    e.ytChannel = null
                 } catch (t: Exception) { e.toast(e.t("error_generic")) }
             }
         }

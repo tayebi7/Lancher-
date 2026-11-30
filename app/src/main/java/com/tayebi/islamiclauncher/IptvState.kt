@@ -61,7 +61,7 @@ class IptvState(private val e: Engine) {
     var busy by mutableStateOf("")
 
     // ───── إعدادات ─────
-    var playerMode by mutableStateOf(sp.getString("iptv_player", "auto") ?: "auto")   // auto | exo | vlc
+    var playerMode by mutableStateOf("exo")
     var buffer by mutableStateOf(sp.getString("iptv_buffer", "normal") ?: "normal")   // low | normal | high
     var autoHours by mutableStateOf(sp.getInt("iptv_auto", 12))
     var pin by mutableStateOf(sp.getString("iptv_pin", "") ?: "")
@@ -328,8 +328,6 @@ class IptvState(private val e: Engine) {
     var queue by mutableStateOf<List<IptvItem>>(emptyList())
     var overlay by mutableStateOf(IOverlay.None)
     var status by mutableStateOf("")          // "" | loading | retry:n | failed
-    var useVlc by mutableStateOf(false)
-    var vlcReady by mutableStateOf(false)
     var posMs by mutableStateOf(0L)
     var durMs by mutableStateOf(0L)
     var isPaused by mutableStateOf(false)
@@ -339,11 +337,6 @@ class IptvState(private val e: Engine) {
     private var retryJob: Job? = null
     private var builtBuffer = ""
 
-    val vlc by lazy { VlcEngine(e.app).also { v ->
-        v.onPlaying = { vlcReady = true; status = ""; retries = 0 }
-        v.onError = { onFail() }
-    } }
-
     private var _exo: ExoPlayer? = null
     val exo: ExoPlayer get() {
         if (_exo == null || builtBuffer != buffer) {
@@ -352,9 +345,8 @@ class IptvState(private val e: Engine) {
             val lc = DefaultLoadControl.Builder().setBufferDurationsMs(minB, maxB, 2500, 5000).build()
             _exo = ExoPlayer.Builder(e.app).setLoadControl(lc).build().also { p ->
                 p.addListener(object : Player.Listener {
-                    override fun onPlayerError(error: PlaybackException) { if (!useVlc) onFail() }
+                    override fun onPlayerError(error: PlaybackException) { onFail() }
                     override fun onPlaybackStateChanged(state: Int) {
-                        if (useVlc) return
                         when (state) {
                             Player.STATE_READY -> { status = ""; retries = 0 }
                             Player.STATE_BUFFERING -> if (status.isEmpty()) status = "loading"
@@ -371,7 +363,6 @@ class IptvState(private val e: Engine) {
     fun play(i: IptvItem, list: List<IptvItem> = emptyList(), fromStart: Boolean = false) {
         if (i.url.startsWith("xtream-series://")) { openDetail(i); return }
         e.audio.player.pause()
-        e.channels.stop()
         retryJob?.cancel(); retries = 0
         playing = i
         queue = if (i.kind == "live") list.ifEmpty { live } else emptyList()
@@ -381,11 +372,7 @@ class IptvState(private val e: Engine) {
         startSource(i, if (fromStart || i.kind == "live") 0L else resumePos(i))
     }
 
-    private fun startSource(i: IptvItem, startAt: Long) {
-        val vlcFirst = playerMode == "vlc"
-        useVlc = vlcFirst; vlcReady = false
-        if (vlcFirst) { runCatching { exo.stop() }; startVlc(i, startAt) } else startExo(i, startAt)
-    }
+    private fun startSource(i: IptvItem, startAt: Long) { startExo(i, startAt) }
 
     private fun startExo(i: IptvItem, startAt: Long) {
         try {
@@ -399,13 +386,6 @@ class IptvState(private val e: Engine) {
         } catch (t: Throwable) { onFail() }
     }
 
-    private fun startVlc(i: IptvItem, startAt: Long) {
-        runCatching {
-            vlc.play(i.url, Net.UA, "")
-            if (startAt > 10_000) e.scope.launch { delay(1500); vlc.seekTo(startAt) }
-        }.onFailure { status = "failed" }
-    }
-
     private fun onFail() {
         val i = playing ?: return
         e.scope.launch {
@@ -415,14 +395,8 @@ class IptvState(private val e: Engine) {
                 retryJob?.cancel()
                 retryJob = e.scope.launch {
                     delay(1500L * retries)
-                    if (playing?.key == i.key) {
-                        // بعد محاولتين نجرّب المشغّل الآخر (وضع تلقائي)
-                        if (playerMode == "auto" && retries >= 2 && !useVlc) { runCatching { exo.stop() }; useVlc = true; vlcReady = false; startVlc(i, 0L) }
-                        else if (useVlc) startVlc(i, 0L) else startExo(i, 0L)
-                    }
+                    if (playing?.key == i.key) startExo(i, 0L)
                 }
-            } else if (playerMode == "auto" && !useVlc) {
-                runCatching { exo.stop() }; useVlc = true; vlcReady = false; status = "loading"; startVlc(i, posMs)
             } else status = "failed"
         }
     }
@@ -434,15 +408,12 @@ class IptvState(private val e: Engine) {
         saveProgress()
         playing = null; overlay = IOverlay.None; status = ""
         runCatching { _exo?.stop() }
-        if (useVlc) { runCatching { vlc.stop() }; vlc.detach() }
-        useVlc = false
     }
 
     private var lastSave = 0L
     fun poll() {
         if (playing == null) return
-        if (useVlc) { posMs = vlc.time; durMs = vlc.length.coerceAtLeast(0); isPaused = !vlc.playing && vlcReady }
-        else { val p = _exo ?: return; posMs = p.currentPosition; durMs = if (p.duration > 0) p.duration else 0L; isPaused = !p.playWhenReady }
+        run { val p = _exo ?: return; posMs = p.currentPosition; durMs = if (p.duration > 0) p.duration else 0L; isPaused = !p.playWhenReady }
         if (System.currentTimeMillis() - lastSave > 8000) { lastSave = System.currentTimeMillis(); saveProgress() }
     }
 
@@ -454,15 +425,14 @@ class IptvState(private val e: Engine) {
     }
 
     fun togglePause() {
-        if (useVlc) { if (vlc.playing) vlc.pause() else vlc.resume() }
-        else { val p = exo; p.playWhenReady = !p.playWhenReady }
+        val p = exo; p.playWhenReady = !p.playWhenReady
         poll()
     }
 
     fun seekBy(ms: Long) {
         if (playing?.kind == "live") return
         val t = (posMs + ms).coerceIn(0, if (durMs > 0) durMs else Long.MAX_VALUE)
-        if (useVlc) vlc.seekTo(t) else exo.seekTo(t)
+        exo.seekTo(t)
         posMs = t
     }
 
@@ -477,7 +447,7 @@ class IptvState(private val e: Engine) {
 
     fun changeVolume(v: Float) {
         volume = v.coerceIn(0f, 1f)
-        if (useVlc) vlc.setVolume((volume * 100).toInt()) else _exo?.volume = volume
+        _exo?.volume = volume
     }
 
     // ───── المسارات: صوت / ترجمة / جودة ─────
@@ -488,10 +458,6 @@ class IptvState(private val e: Engine) {
     }
 
     fun audioOpts(): List<TrackOpt> {
-        if (useVlc) {
-            val cur = vlc.audioTrack()
-            return vlc.audioTracks().filter { it.first >= 0 }.map { (id, n) -> TrackOpt(n, id == cur) { vlc.setAudioTrack(id) } }
-        }
         val p = exo; val out = ArrayList<TrackOpt>()
         p.currentTracks.groups.forEach { g ->
             if (g.type == androidx.media3.common.C.TRACK_TYPE_AUDIO) for (k in 0 until g.length) if (g.isTrackSupported(k)) {
@@ -505,10 +471,6 @@ class IptvState(private val e: Engine) {
     }
 
     fun subOpts(offLabel: String): List<TrackOpt> {
-        if (useVlc) {
-            val cur = vlc.spuTrack()
-            return vlc.spuTracks().map { (id, n) -> TrackOpt(if (id < 0) offLabel else n, id == cur) { vlc.setSpuTrack(id) } }
-        }
         val p = exo; val out = ArrayList<TrackOpt>()
         val disabled = p.trackSelectionParameters.disabledTrackTypes.contains(androidx.media3.common.C.TRACK_TYPE_TEXT)
         var any = false
@@ -528,7 +490,6 @@ class IptvState(private val e: Engine) {
     }
 
     fun qualityOpts(autoLabel: String): List<TrackOpt> {
-        if (useVlc) return emptyList()
         val p = exo; val out = ArrayList<TrackOpt>()
         var anySel = false
         p.currentTracks.groups.forEach { g ->

@@ -45,7 +45,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.coroutines.resume
 
-enum class Screen { Home, Apps, Weather, Radio, Currency, Channels, Podcast, Cameras, Alarm, News, Favorites, Settings, About, Prayer, Quran, Hadith, Reciters, Names, Adhkar, Scores, Library, Tafsir, Languages, Background, Iptv }
+enum class Screen { Home, Apps, Weather, Radio, Currency, Podcast, Cameras, Alarm, News, Favorites, Settings, About, Prayer, Quran, Hadith, Reciters, Names, Adhkar, Scores, Library, Tafsir, Languages, Background, Iptv }
 enum class CityTarget { Prayer, Weather }
 val SMARTTUBE = listOf("com.teamsmart.videomanager.tv", "com.liskovsoft.smarttubetv.beta")
 
@@ -85,7 +85,7 @@ class Engine(val app: Application) {
     val news = NewsState(this)
     val currency = CurrencyState(this)
     val scores = ScoresState(this)
-    val channels = ChannelState(this)
+    var ytChannel by mutableStateOf<com.tayebi.islamiclauncher.data.Channel?>(null)
     val podcast = PodcastState(this)
     val iptv = IptvState(this)
     val arab = ArabScoresState(this)
@@ -281,7 +281,6 @@ class Engine(val app: Application) {
         if (sc == Screen.Adhkar) adhkar.load()
         if (sc == Screen.News) news.load()
         if (sc == Screen.Currency) currency.load()
-        if (sc == Screen.Channels) channels.load()
         if (sc == Screen.Iptv) iptv.onOpen()
         if (sc == Screen.Library) sh.load()
         if (sc == Screen.Weather && weather == null) refreshWeather()
@@ -295,7 +294,7 @@ class Engine(val app: Application) {
             screen == Screen.Library && sh.back() -> {}
             screen == Screen.Scores && scores.mode == 1 && arab.back() -> {}
             screen == Screen.Scores && scores.mode == 1 -> scores.mode = 0
-            channels.playing != null -> channels.stop()
+            ytChannel != null -> ytChannel = null
             screen == Screen.Cameras && (cameras.editing >= 0 || cameras.full >= 0) -> { if (cameras.editing >= 0) cameras.editing = -1 else cameras.full = -1 }
             screen == Screen.Alarm && alarms.editing != null -> alarms.editing = null
             screen == Screen.Podcast && podcast.back() -> {}

@@ -45,7 +45,6 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
                         Screen.Adhkar -> AdhkarScreen(e)
                         Screen.Scores -> ScoresScreen(e)
                         Screen.Weather -> WeatherScreen(e)
-                        Screen.Channels -> ChannelsScreen(e)
                         Screen.Podcast -> PodcastScreen(e)
                         Screen.Cameras -> CamerasScreen(e)
                         Screen.Alarm -> AlarmScreen(e)
