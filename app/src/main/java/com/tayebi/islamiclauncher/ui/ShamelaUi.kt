@@ -108,9 +108,9 @@ private fun LibHome(e: Engine) {
             val counts = remember(sh.catalog) { sh.catalog.groupingBy { it.cat }.eachCount() }
             LazyVerticalGrid(GridCells.Fixed(4), Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.u), verticalArrangement = Arrangement.spacedBy(14.u)) {
                 items(SECTIONS) { sec ->
-                    FocusBox(Modifier.fillMaxWidth().height(138.u), shape = RoundedCornerShape(20.u), bg = Color(0xCC0F2B5E), focusBg = Color(0xFF1B4A9A), onClick = { sh.section = sec.key; sh.author = ""; sh.query = ""; sh.view = LView.List }) {
+                    FocusBox(Modifier.fillMaxWidth().height(160.u), shape = RoundedCornerShape(20.u), bg = Color(0xCC0F2B5E), focusBg = Color(0xFF1B4A9A), onClick = { sh.section = sec.key; sh.author = ""; sh.query = ""; sh.view = LView.List }) {
                         Column(Modifier.fillMaxSize().padding(8.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                            T(sec.icon, 40)
+                            T(sec.icon, 32)
                             T(when (LocalLang.current) { "ar" -> sec.ar; "fr" -> sec.fr; else -> sec.en }, 22, Color.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 2)
                             T("${counts[sec.key] ?: 0}", 20, GoldC)
                         }
