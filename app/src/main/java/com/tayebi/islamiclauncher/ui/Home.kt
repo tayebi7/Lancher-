@@ -421,8 +421,8 @@ fun HomeScreen(e: Engine) {
         TopBar(e)
         Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
             Column(Modifier.weight(0.28f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.u)) {
-                WeatherCard(e, Modifier.fillMaxWidth().weight(0.52f))
-                LibraryCard(e, Modifier.fillMaxWidth().weight(0.48f))
+                WeatherCard(e, Modifier.fillMaxWidth().weight(0.68f))
+                LibraryCard(e, Modifier.fillMaxWidth().weight(0.32f))
             }
             Box(Modifier.weight(0.42f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
                 SnapshotTile(e, Modifier.size(width = 280.u, height = 110.u))
