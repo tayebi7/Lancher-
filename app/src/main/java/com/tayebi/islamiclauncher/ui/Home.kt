@@ -312,19 +312,6 @@ fun WeatherCard(e: Engine, modifier: Modifier = Modifier) {
                     T("💧 ${w.humidity}%", 26)
                     T("💨 ${Math.round(w.wind)} ${s("wind")}", 26)
                 }
-                if (w.days.size > 1) {
-                    Spacer(Modifier.height(8.u))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                        w.days.drop(1).take(4).forEach { d ->
-                            val dn = try { java.time.LocalDate.parse(d.date).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale(lang)) } catch (x: Exception) { "" }
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                T(dn, 20, C.GoldSoft, maxLines = 1)
-                                T(weatherEmoji(d.code, true), 36)
-                                T("${Math.round(d.hi)}° / ${Math.round(d.lo)}°", 20, C.White, maxLines = 1)
-                            }
-                        }
-                    }
-                }
                 if (e.weatherFailed || !e.online) {
                     Spacer(Modifier.height(4.u))
                     StaleLine(w.updated)
