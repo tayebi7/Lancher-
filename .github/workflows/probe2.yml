@@ -12,32 +12,27 @@ jobs:
         run: |
           mkdir out; cd out
           c() { curl -sL -m 60 -A "IslamicSmartTVLauncher/1.0" "$2" -o "$1" || echo "FAIL $1" > "$1"; }
-          # ESPN leagues via core API
-          c core_leagues.json "https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000"
-          python3 - <<'PY'
-          import json,re
-          d=json.load(open('core_leagues.json'))
-          refs=[i['$ref'] for i in d.get('items',[])]
-          open('slugs.txt','w').write("\n".join(re.search(r'/leagues/([^?]+)',r).group(1) for r in refs))
-          print(len(refs))
-          PY
-          # names + scoreboard status for each slug
-          cat slugs.txt | xargs -P 12 -I{} sh -c 'n=$(curl -sL -m 30 "https://site.api.espn.com/apis/site/v2/sports/soccer/{}/scoreboard" | python3 -c "import sys,json
+          B="https://www.thesportsdb.com/api/v1/json/3"
+          for k in Algeria Egypt Morocco Tunisia Libya Mauritania Saudi%20Arabia UAE United%20Arab%20Emirates Qatar Kuwait Bahrain Oman Iraq Jordan Lebanon Syria Palestine Yemen Iran Turkey Israel; do c "lg_$k.json" "$B/search_all_leagues.php?c=$k&s=Soccer"; done
+          c all_leagues.json "$B/all_leagues.php"
+          for f in lg_*.json; do echo "== $f"; python3 -c "
+          import json,sys
           try:
-            d=json.load(sys.stdin); l=d[\"leagues\"][0]; print(l.get(\"name\"),\"|\",l.get(\"abbreviation\"),\"|\",len(d.get(\"events\",[])))
-          except Exception as e: print(\"ERR\")"); echo "{} | $n"' > scoreboards.txt
-          grep -v ERR scoreboards.txt | wc -l
-          # standings sample
-          for s in ksa.1 egy.1 mar.1 tur.1 uae.1 qat.1 irq.1 caf.champions; do c st_$s.json "https://site.api.espn.com/apis/v2/sports/soccer/$s/standings"; done
-          # OpenITI
-          gh api repos/OpenITI/RELEASE/contents > oiti_root.json || echo fail > oiti_root.json
-          gh api repos/OpenITI/RELEASE/releases/latest > oiti_rel.json || true
-          gh api repos/OpenITI/RELEASE/branches > oiti_br.json || true
-          for f in *; do echo "$f $(stat -c%s $f)"; done > sizes.txt
+            d=json.load(open('$f'))
+            for l in (d.get('countries') or []): print(l['idLeague'],l['strLeague'],l.get('strCurrentSeason'),l.get('strBadge'))
+          except Exception as e: print('ERR',e)
+          "; done > leagues_found.txt
+          cat leagues_found.txt
+          mkdir ev; 
+          for id in $(grep -oE '^[0-9]{4,6}' leagues_found.txt | sort -u | head -60); do c ev/next_$id.json "$B/eventsnextleague.php?id=$id"; c ev/past_$id.json "$B/eventspastleague.php?id=$id"; c ev/tbl_$id.json "$B/lookuptable.php?l=$id&s=2025-2026"; done
+          for f in ev/*; do echo "$f $(stat -c%s $f)"; done > ev_sizes.txt
+          gh api repos/OpenITI/RELEASE/contents/metadata > oiti_meta.json || echo fail > oiti_meta.json
+          gh api repos/OpenITI/RELEASE/contents/data > oiti_data.json || echo fail > oiti_data.json
       - name: Publish
         run: |
-          cd out; git init -q; git checkout -q -b probe2
+          cd out; git init -q; git checkout -q -b probe3
           git config user.name ci; git config user.email ci@example.com
-          for f in *; do case $f in *.txt|oiti*) ;; *) head -c 30000 "$f" > "$f.head"; rm "$f";; esac; done
+          rm -f lg_*.json all_leagues.json
+          for f in ev/*; do head -c 3000 "$f" > "$f.h"; rm "$f"; done
           git add -A; git commit -qm probe
-          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe2
+          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe3
