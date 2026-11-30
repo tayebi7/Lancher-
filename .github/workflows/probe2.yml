@@ -9,17 +9,20 @@ jobs:
           set +e
           cd /tmp
           curl -sL -m 120 -o meta.tsv "https://raw.githubusercontent.com/OpenITI/RELEASE/master/metadata/OpenITI_metadata_2025-1-9.tsv"
-          ls -la meta.tsv; head -c 1500 meta.tsv; echo; wc -l meta.tsv
           python3 - <<'PY'
           import csv,collections
           rows=list(csv.reader(open('/tmp/meta.tsv',encoding='utf-8'),delimiter='\t'))
-          h=rows[0]; print(len(h),h)
-          print(rows[1]); print(rows[2000])
-          for k in ('status','genres','language'):
-              if k in h:
-                  i=h.index(k); c=collections.Counter(r[i] for r in rows[1:] if len(r)>i); print(k,c.most_common(25))
+          h=rows[0]; ti=h.index('tags'); si=h.index('version_uri'); di=h.index('date')
+          c=collections.Counter()
+          for r in rows[1:]:
+              for t in r[ti].split(' :: '): c[t]+=1
+          print(len(c))
+          for t,n in c.most_common(260): print(n,t)
+          sh=[r for r in rows[1:] if 'Shamela' in r[si]]
+          print('shamela versions',len(sh),'books',len(set(r[h.index('book')] for r in sh)),'all books',len(set(r[h.index('book')] for r in rows[1:])))
+          print(collections.Counter(int(r[di])//100 for r in rows[1:] if r[di].isdigit()).most_common(20))
           PY
-          echo "== sample"
-          grep -m3 -i "Bukhari.Sahih" meta.tsv | cut -c1-700
-          B="https://api.thesportsdb.com/api/v1/json/123"
-          for u in "https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=4829" "https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=4829" "https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4829&s=2025-2026" "https://www.thesportsdb.com/api/v1/json/123/search_all_leagues.php?c=Algeria&s=Soccer" "https://www.thesportsdb.com/api/v1/json/123/livescore.php?l=4829"; do echo "== $u"; curl -sL -m 40 -A "Mozilla/5.0" "$u" | head -c 900; echo; done
+          echo "== sample file"
+          P="data/0312BaghandiSaghir/0312BaghandiSaghir.MusnadCumar/0312BaghandiSaghir.MusnadCumar.Shamela0013173-ara1"
+          curl -sL -m 60 -o s1 "https://raw.githubusercontent.com/OpenITI/RELEASE/master/$P"; ls -la s1; head -c 2500 s1; echo; echo ---; grep -m5 -n "PageV" s1; grep -c "PageV" s1
+          curl -sL -m 60 -o s2 "https://cdn.jsdelivr.net/gh/OpenITI/RELEASE@master/$P"; ls -la s2; head -c 200 s2
