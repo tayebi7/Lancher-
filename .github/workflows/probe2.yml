@@ -1,7 +1,5 @@
 name: probe2
 on: workflow_dispatch
-permissions:
-  contents: write
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -10,29 +8,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set +e; mkdir out; cd out
-          c() { curl -sL -m 60 -A "IslamicSmartTVLauncher/1.0" "$2" -o "$1" || echo "FAIL $1" > "$1"; }
-          B="https://www.thesportsdb.com/api/v1/json/3"
-          for k in Algeria Egypt Morocco Tunisia Libya Mauritania Saudi%20Arabia UAE United%20Arab%20Emirates Qatar Kuwait Bahrain Oman Iraq Jordan Lebanon Syria Palestine Yemen Iran Turkey Israel; do c "lg_$k.json" "$B/search_all_leagues.php?c=$k&s=Soccer"; done
-          c all_leagues.json "$B/all_leagues.php"
-          for f in lg_*.json; do echo "== $f"; python3 -c "
-          import json,sys
-          try:
-            d=json.load(open('$f'))
-            for l in (d.get('countries') or []): print(l['idLeague'],l['strLeague'],l.get('strCurrentSeason'),l.get('strBadge'))
-          except Exception as e: print('ERR',e)
-          "; done > leagues_found.txt
-          cat leagues_found.txt
-          mkdir ev; 
-          for id in $(grep -oE '^[0-9]{4,6}' leagues_found.txt | sort -u | head -60); do c ev/next_$id.json "$B/eventsnextleague.php?id=$id"; c ev/past_$id.json "$B/eventspastleague.php?id=$id"; c ev/tbl_$id.json "$B/lookuptable.php?l=$id&s=2025-2026"; done
-          for f in ev/*; do echo "$f $(stat -c%s $f)"; done > ev_sizes.txt
-          gh api repos/OpenITI/RELEASE/contents/metadata > oiti_meta.json || echo fail > oiti_meta.json
-          gh api repos/OpenITI/RELEASE/contents/data > oiti_data.json || echo fail > oiti_data.json
-      - name: Publish
-        run: |
-          cd out; git init -q; git checkout -q -b probe3
-          git config user.name ci; git config user.email ci@example.com
-          rm -f lg_*.json all_leagues.json
-          for f in ev/*; do head -c 3000 "$f" > "$f.h"; rm "$f"; done
-          git add -A; git commit -qm probe
-          git push -f -q "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" probe3
+          set +e
+          for u in "https://www.thesportsdb.com/api/v1/json/3/search_all_leagues.php?c=Algeria&s=Soccer" "https://www.thesportsdb.com/api/v1/json/123/search_all_leagues.php?c=Egypt&s=Soccer" "https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4328" "https://www.thesportsdb.com/api/v1/json/3/all_leagues.php"; do echo "== $u"; curl -sL -m 40 -A "Mozilla/5.0" -i "$u" | head -c 700; echo; done
+          echo "== OITI metadata"; gh api repos/OpenITI/RELEASE/contents/metadata | python3 -c "import sys,json; [print(x['name'],x.get('size')) for x in json.load(sys.stdin)]"
+          echo "== OITI data"; gh api repos/OpenITI/RELEASE/contents/data | python3 -c "import sys,json; d=json.load(sys.stdin); print(len(d)); print([x['name'] for x in d[:8]])"
