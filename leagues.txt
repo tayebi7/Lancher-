@@ -1,0 +1,221 @@
+total 220
+afc.asian.cup|AFC Asian Cup|ev=1|cal=1|standings=True
+afc.champions_qual|AFC Champions League Elite Qualifying|ev=4|cal=1|standings=False
+afc.champions|AFC Champions League Elite|ev=6|cal=1|standings=True
+afc.cup_qual|AFC Champions League Two Qualifying|ev=1|cal=1|standings=False
+afc.cupq|AFC Asian Cup Qualifiers|ev=1|cal=1|standings=True
+afc.cup|AFC Champions League Two|ev=2|cal=1|standings=True
+afc.saff.championship|SAFF Championship|ev=1|cal=1|standings=True
+afc.w.asian.cup|AFC Women's Asian Cup|ev=1|cal=1|standings=True
+aff.championship|ASEAN Championship|ev=1|cal=1|standings=True
+arg.1|Argentine Liga Profesional de Fútbol|ev=2|cal=152|standings=True
+arg.2|Argentine Nacional B|ev=2|cal=136|standings=True
+arg.3|Argentine Primera B|ev=2|cal=119|standings=True
+arg.copa_de_la_superliga|Argentine Copa de la Superliga|ev=1|cal=18|standings=True
+arg.copa|Copa Argentina|ev=1|cal=1|standings=False
+arg.supercopa.internacional|Argentine Supercopa Internacional|ev=1|cal=1|standings=False
+arg.supercopa|Argentine Supercopa|ev=1|cal=1|standings=False
+arg.trofeo_de_la_campeones|Argentine Trofeo de Campeones|ev=1|cal=1|standings=False
+aus.1|Australian A-League Men|ev=1|cal=88|standings=True
+aus.w.1|Australian A-League Women|ev=4|cal=57|standings=True
+aut.1|Austrian Bundesliga|ev=3|cal=53|standings=True
+bel.1|Belgian Pro League|ev=4|cal=69|standings=True
+bel.promotion.relegation|Belgian Pro League Promotion/Relegation Playoffs|ev=1|cal=2|standings=False
+bol.1|Bolivian Liga Profesional|ev=3|cal=106|standings=True
+bol.copa|Copa Bolivia|ev=1|cal=1|standings=True
+bol.ply.rel|Bolivian Liga Profesional Promotion/Relegation Playoffs|ev=1|cal=2|standings=False
+bra.1|Brazilian Serie A|ev=10|cal=109|standings=True
+bra.2|Brazilian Serie B|ev=1|cal=145|standings=True
+bra.camp.carioca|Brazilian Campeonato Carioca|ev=3|cal=33|standings=True
+bra.camp.gaucho|Brazilian Campeonato Gaucho|ev=1|cal=29|standings=False
+bra.camp.mineiro|Brazilian Campeonato Mineiro|ev=1|cal=9|standings=True
+bra.camp.paulista|Brazilian Campeonato Paulista|ev=8|cal=8|standings=True
+bra.copa_do_brazil|Copa do Brasil|ev=1|cal=1|standings=False
+bra.supercopa_do_brazil|Brazilian Supercopa Rei|ev=1|cal=1|standings=False
+caf.championship|African Nations Championship|ev=1|cal=1|standings=True
+caf.champions|CAF Champions League|ev=3|cal=1|standings=True
+caf.confed|CAF Confederation Cup|ev=1|cal=1|standings=True
+caf.cosafa|COSAFA Cup|ev=2|cal=1|standings=True
+caf.nations_qual|Africa Cup of Nations Qualifying|ev=18|cal=1|standings=True
+caf.nations|Africa Cup of Nations|ev=1|cal=1|standings=True
+caf.w.nations|Women's Africa Cup of Nations|ev=1|cal=1|standings=True
+campeones.cup|Campeones Cup|ev=1|cal=1|standings=False
+can.w.nsl|Northern Super League|ev=1|cal=66|standings=True
+chi.1.promotion.relegation|Chilean Primera División Promotion/Relegation Playoffs|ev=1|cal=1|standings=False
+chi.1|Chilean Primera División|ev=6|cal=111|standings=True
+chi.copa_chi|Copa Chile|ev=1|cal=1|standings=True
+chi.super_cup|Chilean Supercopa|ev=1|cal=1|standings=False
+chn.1.promotion.relegation|Chinese Super League Promotion/Relegation Playoffs|ev=2|cal=1|standings=False
+chn.1|Chinese Super League|ev=8|cal=74|standings=True
+club.friendly|Club Friendly|ev=1|cal=115|standings=False
+col.1|Colombian Primera A|ev=2|cal=179|standings=True
+col.copa|Copa Colombia|ev=2|cal=1|standings=True
+col.superliga|Colombian Superliga|ev=1|cal=1|standings=False
+concacaf.central.american.cup|Concacaf Central American Cup|ev=1|cal=1|standings=True
+concacaf.champions_cup|CONCACAF Champions Cup|ev=1|cal=1|standings=False
+concacaf.champions|Concacaf Champions Cup|ev=1|cal=1|standings=False
+concacaf.confederations_playoff|Concacaf Cup|ev=1|cal=1|standings=False
+concacaf.gold_qual|Concacaf Gold Cup Qualifying|ev=7|cal=1|standings=False
+concacaf.gold|Concacaf Gold Cup|ev=1|cal=1|standings=True
+concacaf.leagues.cup|Leagues Cup|ev=2|cal=1|standings=True
+concacaf.nations.league|Concacaf Nations League|ev=9|cal=1|standings=True
+concacaf.u23|CONCACAF U23 Tournament|ev=1|cal=1|standings=True
+concacaf.w.champions_cup|Concacaf W Champions Cup|ev=2|cal=1|standings=True
+concacaf.w.gold|Concacaf W Gold Cup|ev=1|cal=1|standings=True
+concacaf.womens.championship|Concacaf W Championship|ev=2|cal=1|standings=False
+conmebol.america.femenina|Copa América Femenina|ev=1|cal=1|standings=True
+conmebol.america|Copa América|ev=1|cal=1|standings=True
+conmebol.libertadores|CONMEBOL Libertadores|ev=1|cal=1|standings=True
+conmebol.recopa|CONMEBOL Recopa|ev=1|cal=2|standings=False
+conmebol.sudamericana|CONMEBOL Sudamericana|ev=1|cal=1|standings=True
+crc.1|Costa Rican Primera Division|ev=4|cal=59|standings=True
+den.1|Danish Superliga|ev=1|cal=59|standings=True
+ecu.1|LigaPro Ecuador|ev=1|cal=139|standings=True
+eng.1|English Premier League|ev=1|cal=83|standings=True
+eng.2|English League Championship|ev=1|cal=98|standings=True
+eng.3|English League One|ev=12|cal=73|standings=True
+eng.4|English League Two|ev=11|cal=58|standings=True
+eng.5|English National League|ev=11|cal=75|standings=True
+eng.charity|English FA Community Shield|ev=1|cal=1|standings=False
+eng.fa_qual|English FA Cup Qualifying|ev=11|cal=1|standings=False
+eng.fa|English FA Cup|ev=2|cal=1|standings=False
+eng.league_cup|English Carabao Cup|ev=1|cal=1|standings=False
+eng.trophy|English EFL Trophy|ev=1|cal=1|standings=True
+eng.w.1|English Women's Super League|ev=5|cal=47|standings=True
+eng.w.fa|English Women's FA Cup|ev=1|cal=1|standings=False
+eng.w.league_cup|English WSL Players Cup|ev=6|cal=1|standings=True
+eng.w.promotion.relegation|English Women's Super League Promotion/Relegation Playoff|ev=1|cal=1|standings=False
+esp.1|Spanish LALIGA|ev=1|cal=93|standings=True
+esp.2|Spanish LALIGA 2|ev=1|cal=92|standings=True
+esp.copa_de_la_reina|Spanish Copa de la Reina|ev=1|cal=1|standings=False
+esp.copa_del_rey|Spanish Copa del Rey|ev=10|cal=1|standings=False
+esp.joan_gamper|Trofeo Joan Gamper|ev=1|cal=1|standings=False
+esp.super_cup|Spanish Supercopa|ev=1|cal=1|standings=False
+esp.w.1|Spanish Liga F|ev=1|cal=52|standings=True
+fifa.concacaf.olympicsq|Men's Olympic Qualifying Playoff|ev=1|cal=1|standings=True
+fifa.conmebol.olympicsq|CONMEBOL Pre-Olympic Tournament|ev=2|cal=1|standings=True
+fifa.cwc|FIFA Club World Cup|ev=1|cal=1|standings=True
+fifa.friendly.w|Women's International Friendly|ev=4|cal=45|standings=False
+fifa.friendly_u21|Under-21 International Friendly|ev=5|cal=13|standings=False
+fifa.friendly|International Friendly|ev=1|cal=62|standings=False
+fifa.intercontinental.cup|Intercontinental Cup (India)|ev=1|cal=1|standings=True
+fifa.intercontinental_cup|FIFA Intercontinental Cup|ev=1|cal=1|standings=False
+fifa.olympics|Men's Olympic Soccer Tournament|ev=1|cal=1|standings=True
+fifa.shebelieves|SheBelieves Cup|ev=2|cal=1|standings=True
+fifa.w.champions_cup|FIFA Women's Champions Cup|ev=1|cal=1|standings=False
+fifa.w.concacaf.olympicsq|Concacaf Women's Olympic Qualifying|ev=1|cal=1|standings=True
+fifa.w.olympics|Women's Olympic Soccer Tournament|ev=1|cal=1|standings=True
+fifa.wcq.ply|FIFA World Cup Qualifying - Playoff Tournament|ev=2|cal=1|standings=False
+fifa.world.u17|FIFA Under-17 World Cup|ev=8|cal=1|standings=True
+fifa.world.u20|FIFA Under-20 World Cup|ev=1|cal=1|standings=True
+fifa.worldq.afc|FIFA World Cup Qualifying - AFC|ev=1|cal=1|standings=True
+fifa.worldq.caf|FIFA World Cup Qualifying - CAF|ev=1|cal=1|standings=True
+fifa.worldq.concacaf|FIFA World Cup Qualifying - Concacaf|ev=6|cal=1|standings=True
+fifa.worldq.conmebol|FIFA World Cup Qualifying - CONMEBOL|ev=5|cal=1|standings=True
+fifa.worldq.ofc|FIFA World Cup Qualifying - OFC|ev=1|cal=1|standings=False
+fifa.worldq.uefa|FIFA World Cup Qualifying - UEFA|ev=4|cal=1|standings=True
+fifa.world|FIFA World Cup|ev=1|cal=1|standings=True
+fifa.wwcq.ply|FIFA Women's World Cup Qualifying - Playoff Tournament|ev=3|cal=1|standings=True
+fifa.wwc|FIFA Women's World Cup|ev=1|cal=1|standings=True
+fifa.wworld.u17|FIFA Under-17 Women's World Cup|ev=2|cal=1|standings=True
+fifa.wworldq.uefa|FIFA Women's World Cup Qualifying - UEFA|ev=8|cal=1|standings=True
+fra.1.promotion.relegation|French Ligue 1 Promotion/Relegation Playoffs|ev=1|cal=1|standings=False
+fra.1|French Ligue 1|ev=3|cal=76|standings=True
+fra.2|French Ligue 2|ev=6|cal=63|standings=True
+fra.coupe_de_france|Coupe de France|ev=11|cal=1|standings=False
+fra.super_cup|French Trophee des Champions|ev=1|cal=1|standings=False
+fra.w.1|French Première Ligue|ev=2|cal=39|standings=True
+friendly.emirates_cup|Emirates Cup|ev=1|cal=1|standings=False
+ger.1|German Bundesliga|ev=3|cal=70|standings=True
+ger.2.promotion.relegation|German Bundesliga 2. Promotion/Relegation Playoffs|ev=1|cal=1|standings=False
+ger.2|German 2. Bundesliga|ev=3|cal=70|standings=True
+ger.dfb_pokal|German Cup|ev=4|cal=1|standings=False
+ger.playoff.relegation|German Bundesliga Promotion/Relegation Playoff|ev=1|cal=1|standings=False
+ger.super_cup|German Supercup|ev=1|cal=1|standings=False
+global.arnold.clark_cup|Arnold Clark Cup|ev=2|cal=1|standings=True
+global.club_challenge|CONMEBOL-UEFA Club Challenge|ev=1|cal=1|standings=False
+global.finalissima|CONMEBOL-UEFA Cup of Champions|ev=1|cal=1|standings=False
+global.gulf_cup|Arabian Gulf Cup|ev=1|cal=1|standings=True
+global.pinatar_cup|Pinatar Cup|ev=2|cal=1|standings=True
+global.u20.intercontinental_cup|CONMEBOL-UEFA U20 Intercontinental Cup|ev=1|cal=0|standings=False
+global.w.finalissima|CONMEBOL-UEFA Women's Cup of Champions|ev=1|cal=1|standings=False
+gre.1|Greek Super League|ev=4|cal=51|standings=True
+gua.1|Guatemalan Liga Nacional|ev=1|cal=64|standings=True
+hon.1|Honduran Liga Nacional|ev=1|cal=50|standings=True
+ind.1|Indian Super League|ev=1|cal=94|standings=True
+ind.2|Indian Football League|ev=2|cal=37|standings=True
+ita.1|Italian Serie A|ev=2|cal=82|standings=True
+ita.2|Italian Serie B|ev=1|cal=77|standings=True
+ita.coppa_italia|Coppa Italia|ev=1|cal=1|standings=False
+ita.super_cup|Italian Supercoppa|ev=1|cal=1|standings=False
+jpn.1|Japanese J.League|ev=5|cal=114|standings=True
+jpn.world_challenge|Japanese J.League World Challenge|ev=1|cal=1|standings=False
+ksa.1|Saudi Pro League|ev=3|cal=82|standings=True
+ksa.kings.cup|Saudi King's Cup|ev=4|cal=1|standings=False
+mex.1|Mexican Liga BBVA MX|ev=2|cal=62|standings=True
+mex.2|Mexican Liga de Expansión MX|ev=1|cal=65|standings=True
+mex.campeon|Mexican Campeon de Campeones|ev=1|cal=1|standings=False
+mex.w.1|Mexican Liga BBVA MX Femenil|ev=1|cal=63|standings=True
+ned.1|Dutch Eredivisie|ev=5|cal=76|standings=True
+ned.2|Dutch Keuken Kampioen Divisie|ev=2|cal=111|standings=True
+ned.3.promotion.relegation|Dutch Tweede Divisie Promotion/Relegation Playoffs|ev=1|cal=1|standings=False
+ned.cup|Dutch KNVB Beker|ev=6|cal=1|standings=False
+ned.playoff.relegation|Dutch Eredivisie Promotion/Relegation Playoffs|ev=1|cal=1|standings=False
+ned.supercup|Dutch Johan Cruyff Shield|ev=1|cal=1|standings=False
+ned.w.1|Dutch Vrouwen Eredivisie|ev=5|cal=23|standings=True
+ned.w.knvb_cup|Dutch KNVB Beker Vrouwen|ev=1|cal=1|standings=False
+nonfifa|Non-FIFA Friendly|ev=1|cal=2|standings=False
+nor.1.promotion.relegation|Norwegian Eliteserien Promotion/Relegation Playoffs|ev=1|cal=3|standings=False
+nor.1|Norwegian Eliteserien|ev=1|cal=80|standings=True
+par.1.supercopa|Paraguayan Supercopa|ev=1|cal=1|standings=False
+par.1|Paraguayan Primera División|ev=1|cal=141|standings=True
+per.1|Peruvian Liga 1|ev=1|cal=123|standings=True
+por.1.promotion.relegation|Portuguese Primeira Liga Promotion/Relegation Playoffs|ev=1|cal=2|standings=False
+por.1|Portuguese Primeira Liga|ev=2|cal=87|standings=True
+por.taca.portugal|Taca de Portugal|ev=8|cal=1|standings=False
+rsa.1|South African Premiership|ev=3|cal=86|standings=True
+rus.1.promotion.relegation|Russian Premier League Relegation/Promotion Playoffs|ev=2|cal=2|standings=False
+rus.1|Russian Premier League|ev=1|cal=63|standings=True
+sco.1.promotion.relegation|Scottish Premiership Promotion/Relegation Playoffs|ev=1|cal=1|standings=False
+sco.1|Scottish Premiership|ev=6|cal=60|standings=True
+sco.2.promotion.relegation|Scottish Championship Promotion/Relegation Playoffs|ev=1|cal=4|standings=False
+sco.2|Scottish Championship|ev=2|cal=57|standings=True
+sco.challenge|Scottish League Challenge Cup|ev=8|cal=1|standings=True
+sco.cis|Scottish League Cup|ev=1|cal=1|standings=True
+sco.tennents_qual|Scottish Cup Qualifying|ev=9|cal=1|standings=False
+sco.tennents|Scottish Cup|ev=19|cal=1|standings=False
+slv.1|Salvadoran Primera Division|ev=2|cal=61|standings=True
+swe.1.promotion.relegation|Swedish Allsvenskan Promotion/Relegation Playoffs|ev=1|cal=2|standings=False
+swe.1|Swedish Allsvenskan|ev=8|cal=100|standings=True
+tur.1|Turkish Super Lig|ev=2|cal=79|standings=True
+uefa.champions_qual|UEFA Champions League Qualifying|ev=4|cal=1|standings=False
+uefa.champions|UEFA Champions League|ev=9|cal=1|standings=True
+uefa.euro.u19|UEFA European Under-19 Championship|ev=1|cal=1|standings=True
+uefa.euro_u21_qual|UEFA European Under-21 Championship Qualifying|ev=3|cal=1|standings=True
+uefa.euro_u21|UEFA European Under-21 Championship|ev=4|cal=1|standings=True
+uefa.europa.conf_qual|UEFA Conference League Qualifying|ev=23|cal=1|standings=False
+uefa.europa.conf|UEFA Conference League|ev=18|cal=1|standings=True
+uefa.europa_qual|UEFA Europa League Qualifying|ev=12|cal=1|standings=False
+uefa.europa|UEFA Europa League|ev=18|cal=1|standings=True
+uefa.euroq|UEFA European Championship Qualifying|ev=3|cal=1|standings=True
+uefa.euro|UEFA European Championship|ev=1|cal=1|standings=True
+uefa.nations|UEFA Nations League|ev=8|cal=1|standings=True
+uefa.super_cup|UEFA Super Cup|ev=1|cal=1|standings=False
+uefa.w.europa|UEFA Women's Europa Cup|ev=1|cal=1|standings=False
+uefa.w.nations|UEFA Women's Nations League|ev=26|cal=1|standings=True
+uefa.wchampions_qual|UEFA Women's Champions League Qualifying|ev=8|cal=1|standings=False
+uefa.wchampions|UEFA Women's Champions League|ev=5|cal=1|standings=True
+uefa.weuro|UEFA Women's European Championship|ev=1|cal=1|standings=True
+uru.1|Liga AUF Uruguaya|ev=1|cal=141|standings=True
+uru.2|Segunda División de Uruguay|ev=6|cal=16|standings=False
+usa.1|MLS|ev=8|cal=77|standings=True
+usa.ncaa.m.1|NCAA Men's Soccer|ev=1|cal=95|standings=False
+usa.ncaa.w.1|NCAA Women's Soccer|ev=8|cal=96|standings=False
+usa.nwsl.cup|NWSL Challenge Cup|ev=1|cal=1|standings=False
+usa.nwsl|NWSL|ev=1|cal=97|standings=True
+usa.open|U.S. Open Cup|ev=1|cal=1|standings=False
+usa.usl.1|USL Championship|ev=1|cal=88|standings=True
+usa.usl.l1.cup|USL Cup|ev=1|cal=1|standings=True
+usa.usl.l1|USL League One|ev=1|cal=87|standings=True
+usa.w.usl.1|USL Super League|ev=4|cal=39|standings=True
+ven.1|Venezuelan Primera División|ev=1|cal=99|standings=True
