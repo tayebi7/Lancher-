@@ -1,6 +1,8 @@
 package com.tayebi.islamiclauncher.ui
 
 import androidx.compose.foundation.gestures.animateScrollBy
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.key
@@ -87,7 +89,7 @@ fun Sidebar(e: Engine) {
     val ls = androidx.compose.foundation.lazy.rememberLazyListState()
     val sc = androidx.compose.runtime.rememberCoroutineScope()
     val reqs = remember { List(items.size) { FocusRequester() } }
-    var cur by remember { mutableStateOf(-1) }
+    var cur by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(-1) }
     // التمرير بالريموت: LazyColumn لا يُنشئ العناصر المخفية، لذلك نمرّر يدوياً ثم ننقل التركيز
     fun move(delta: Int): Boolean {
         val t = cur + delta
