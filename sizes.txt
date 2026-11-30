@@ -1,0 +1,15 @@
+core_leagues.json 22119
+oiti_br.json 199
+oiti_rel.json 130
+oiti_root.json 3416
+scoreboards.txt 14580
+sizes.txt 101
+slugs.txt 3131
+st_caf.champions.json 55820
+st_egy.1.json 100
+st_irq.1.json 100
+st_ksa.1.json 55706
+st_mar.1.json 99
+st_qat.1.json 100
+st_tur.1.json 61226
+st_uae.1.json 100

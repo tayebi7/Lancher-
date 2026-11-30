@@ -1,0 +1,220 @@
+eng.league_cup | English Carabao Cup | Carabao Cup | 1
+fifa.world | FIFA World Cup | FIFA World Cup | 1
+fifa.wwc | FIFA Women's World Cup | FIFA Women's World Cup | 1
+uefa.champions | UEFA Champions League | UEFA Champions League | 9
+eng.1 | English Premier League | Premier League | 1
+uefa.europa | UEFA Europa League | UEFA Europa League | 18
+esp.1 | Spanish LALIGA | LALIGA | 1
+usa.1 | MLS | MLS | 8
+ger.1 | German Bundesliga | Bundesliga | 3
+uefa.europa.conf | UEFA Conference League | UEFA Conference League | 18
+concacaf.leagues.cup | Leagues Cup | Leagues Cup | 2
+mex.1 | Mexican Liga BBVA MX | Liga MX | 2
+ita.1 | Italian Serie A | Serie A | 2
+fifa.friendly | International Friendly | Men's International Friendly | 1
+uefa.nations | UEFA Nations League | UEFA Nations League | 8
+campeones.cup | Campeones Cup | Campeones Cup | 1
+usa.nwsl | NWSL | NWSL | 1
+usa.nwsl.cup | NWSL Challenge Cup | NWSL Challenge Cup | 1
+fifa.shebelieves | SheBelieves Cup | SheBelieves Cup | 2
+fifa.w.champions_cup | FIFA Women's Champions Cup | Women's Champions Cup | 1
+eng.fa | English FA Cup | English FA Cup | 2
+uefa.wchampions | UEFA Women's Champions League | UEFA Women's Champions League | 5
+concacaf.nations.league | Concacaf Nations League | Concacaf Nations League | 9
+fra.1 | French Ligue 1 | Ligue 1 | 3
+ita.coppa_italia | Coppa Italia | Coppa Italia | 1
+eng.w.1 | English Women's Super League | Women's Super League | 5
+fra.coupe_de_france | Coupe de France | Coupe de France | 11
+ger.dfb_pokal | German Cup | German Cup | 4
+esp.copa_del_rey | Spanish Copa del Rey | Copa del Rey | 10
+ita.super_cup | Italian Supercoppa | Italian Supercoppa | 1
+fra.super_cup | French Trophee des Champions | Trophee des Champions | 1
+eng.charity | English FA Community Shield | Community Shield | 1
+eng.2 | English League Championship | EFL Championship | 1
+ned.1 | Dutch Eredivisie | Eredivisie | 5
+esp.super_cup | Spanish Supercopa | Spanish Supercopa | 1
+ger.playoff.relegation | German Bundesliga Promotion/Relegation Playoff | Bundesliga Pro/Rel | 1
+ger.super_cup | German Supercup | German SuperCup | 1
+fifa.friendly.w | Women's International Friendly | Women's International Friendly | 4
+fifa.wworldq.uefa | FIFA Women's World Cup Qualifying - UEFA | WWCQ - UEFA | 8
+concacaf.womens.championship | Concacaf W Championship | Concacaf W Championship | 2
+usa.open | U.S. Open Cup | U.S. Open Cup | 1
+eng.w.promotion.relegation | English Women's Super League Promotion/Relegation Playoff | Women's Super League Pro/Rel | 1
+concacaf.champions | Concacaf Champions Cup | Concacaf Champions Cup | 1
+fifa.worldq.uefa | FIFA World Cup Qualifying - UEFA | WCQ - UEFA | 4
+conmebol.libertadores | CONMEBOL Libertadores | CONMEBOL Libertadores | 1
+fifa.worldq.afc | FIFA World Cup Qualifying - AFC | WCQ - AFC | 1
+fifa.worldq.concacaf | FIFA World Cup Qualifying - Concacaf | WCQ - Concacaf | 6
+fifa.wcq.ply | FIFA World Cup Qualifying - Playoff Tournament | WCQ - Playoff Tournament | 2
+uefa.champions_qual | UEFA Champions League Qualifying | UEFA Champions League Qualifying | 4
+fifa.worldq.conmebol | FIFA World Cup Qualifying - CONMEBOL | WCQ - CONMEBOL | 5
+fifa.worldq.ofc | FIFA World Cup Qualifying - OFC | WCQ - OFC | 1
+fifa.wwcq.ply | FIFA Women's World Cup Qualifying - Playoff Tournament | WWCQ - Playoff Tournament | 3
+uefa.w.nations | UEFA Women's Nations League | Women's Nations League | 26
+usa.w.usl.1 | USL Super League | USL Super League | 4
+fifa.worldq.caf | FIFA World Cup Qualifying - CAF | WCQ - CAF | 1
+eng.w.fa | English Women's FA Cup | Women's FA Cup | 1
+uefa.wchampions_qual | UEFA Women's Champions League Qualifying | UEFA Women's Champions League Qualifying | 8
+esp.copa_de_la_reina | Spanish Copa de la Reina | Copa de la Reina | 1
+esp.w.1 | Spanish Liga F | Liga F | 1
+eng.w.league_cup | English WSL Players Cup | WSL Players Cup | 6
+fra.w.1 | French Première Ligue | Première Ligue | 2
+sco.cis | Scottish League Cup | SLC | 1
+ned.cup | Dutch KNVB Beker | KNVB Beker | 6
+tur.1 | Turkish Super Lig | Turkish Super Lig | 2
+aus.w.1 | Australian A-League Women | A-League Women | 4
+por.1 | Portuguese Primeira Liga | Portuguese Liga | 2
+afc.champions | AFC Champions League Elite | AFC Champions League Elite | 6
+ksa.1 | Saudi Pro League | Saudi Pro League | 3
+sco.1 | Scottish Premiership | SPFL Premiership | 6
+por.taca.portugal | Taca de Portugal | Taca de Portugal | 8
+sco.tennents | Scottish Cup | Scottish Cup | 19
+ksa.kings.cup | Saudi King's Cup | Saudi King's Cup | 4
+caf.nations | Africa Cup of Nations | Africa Cup of Nations | 1
+caf.nations_qual | Africa Cup of Nations Qualifying | AFCON Qualifying | 18
+afc.cup | AFC Champions League Two | AFC Champions League Two | 2
+aus.1 | Australian A-League Men | A-League Men | 1
+fifa.cwc | FIFA Club World Cup | Club World Cup | 1
+fifa.olympics | Men's Olympic Soccer Tournament | Men's Olympic Soccer Tournament | 1
+fifa.w.olympics | Women's Olympic Soccer Tournament | Women's Olympic Soccer Tournament | 1
+uefa.euroq | UEFA European Championship Qualifying | EURO Qualifying | 3
+conmebol.america | Copa América | Copa América | 1
+uefa.super_cup | UEFA Super Cup | UEFA Super Cup | 1
+uefa.euro_u21 | UEFA European Under-21 Championship | EURO Under-21 | 4
+concacaf.confederations_playoff | Concacaf Cup | Conf Pl | 1
+concacaf.gold | Concacaf Gold Cup | Gold Cup | 1
+uefa.euro | UEFA European Championship | EURO | 1
+uefa.weuro | UEFA Women's European Championship | Women's EURO | 1
+concacaf.w.champions_cup | Concacaf W Champions Cup | W Champions Cup | 2
+concacaf.w.gold | Concacaf W Gold Cup | W Gold Cup | 1
+concacaf.gold_qual | Concacaf Gold Cup Qualifying | Gold Cup Qualifying | 7
+conmebol.america.femenina | Copa América Femenina | Copa América Femenina | 1
+usa.usl.1 | USL Championship | USL Championship | 1
+global.finalissima | CONMEBOL-UEFA Cup of Champions | Men's Finalissima | 1
+mex.2 | Mexican Liga de Expansión MX | Liga de Expansión MX | 1
+usa.usl.l1 | USL League One | USL League One | 1
+global.w.finalissima | CONMEBOL-UEFA Women's Cup of Champions | Women's Finalissima | 1
+mex.w.1 | Mexican Liga BBVA MX Femenil | Liga MX Femenil | 1
+usa.usl.l1.cup | USL Cup | USL Cup | 1
+afc.w.asian.cup | AFC Women's Asian Cup | AFC Women's Asian Cup | 1
+fifa.world.u20 | FIFA Under-20 World Cup | FIFA U-20 World Cup | 1
+afc.cupq | AFC Asian Cup Qualifiers | AFC Cup Qualifying | 1
+global.u20.intercontinental_cup | CONMEBOL-UEFA U20 Intercontinental Cup | U20 Intercontinental Cup | 1
+afc.asian.cup | AFC Asian Cup | AFC Asian Cup | 1
+caf.championship | African Nations Championship | CHAN | 1
+can.w.nsl | Northern Super League | Northern Super League | 1
+club.friendly | Club Friendly | Club Friendly | 1
+caf.w.nations | Women's Africa Cup of Nations | Women's Africa Cup of Nations | 1
+uefa.europa.conf_qual | UEFA Conference League Qualifying | UEFA Conference League Qualifying | 23
+fifa.intercontinental_cup | FIFA Intercontinental Cup | FIFA Intercontinental Cup | 1
+afc.cup_qual | AFC Champions League Two Qualifying | AFC Champions League Two Qualifying | 1
+afc.champions_qual | AFC Champions League Elite Qualifying | AFC Champions League Elite Qualifying | 4
+uefa.w.europa | UEFA Women's Europa Cup | Women's Europa Cup | 1
+uefa.europa_qual | UEFA Europa League Qualifying | UEFA Europa League Qualfiying | 12
+nonfifa | Non-FIFA Friendly | Non-FIFA Friendly | 1
+esp.2 | Spanish LALIGA 2 | LALIGA 2 | 1
+bel.promotion.relegation | Belgian Pro League Promotion/Relegation Playoffs | Belgian Pro League Pro/Rel | 1
+rus.1 | Russian Premier League | Russian Premier League | 1
+rus.1.promotion.relegation | Russian Premier League Relegation/Promotion Playoffs | Russian Premier League Pro/Rel | 2
+bel.1 | Belgian Pro League | Belgian Pro League | 4
+ger.2 | German 2. Bundesliga | 2. Bundesliga | 3
+gre.1 | Greek Super League | Greek Super League | 4
+ita.2 | Italian Serie B | Italian Serie B | 1
+chn.1 | Chinese Super League | Chinese Super League | 8
+por.1.promotion.relegation | Portuguese Primeira Liga Promotion/Relegation Playoffs | Portuguese Liga Pro/Rel | 1
+fra.2 | French Ligue 2 | Ligue 2 | 5
+ned.supercup | Dutch Johan Cruyff Shield | Johan Cruyff Shield | 1
+aut.1 | Austrian Bundesliga | Austrian Bundesliga | 3
+fra.1.promotion.relegation | French Ligue 1 Promotion/Relegation Playoffs | Ligue 1 Pro/Rel | 1
+global.club_challenge | CONMEBOL-UEFA Club Challenge | CONMEBOL-UEFA Club Challenge | 1
+global.pinatar_cup | Pinatar Cup | Pinatar Cup | 2
+friendly.emirates_cup | Emirates Cup | Emirates Cup | 1
+esp.joan_gamper | Trofeo Joan Gamper | Trofeo Joan Gamper | 1
+global.arnold.clark_cup | Arnold Clark Cup | Arnold Clark Cup | 2
+jpn.world_challenge | Japanese J.League World Challenge | J.League World Challenge | 1
+fifa.conmebol.olympicsq | CONMEBOL Pre-Olympic Tournament | CONMEBOL Pre-Olympic Tournament | 2
+fifa.concacaf.olympicsq | Men's Olympic Qualifying Playoff | Men's Olympic Qualifying Playoff | 1
+fifa.world.u17 | FIFA Under-17 World Cup | FIFA U-17 World Cup | 8
+fifa.w.concacaf.olympicsq | Concacaf Women's Olympic Qualifying | Concacaf Women's Olympic Qualifying | 1
+uefa.euro_u21_qual | UEFA European Under-21 Championship Qualifying | EURO U-21 Qualifying | 3
+uefa.euro.u19 | UEFA European Under-19 Championship | EURO Under-19 | 1
+fifa.friendly_u21 | Under-21 International Friendly | Men's U-21 Friendly | 5
+fifa.wworld.u17 | FIFA Under-17 Women's World Cup | FIFA U-17 Women's World Cup | 2
+eng.fa_qual | English FA Cup Qualifying | English FA Cup Qualifying | 11
+eng.3 | English League One | EFL League One | 12
+ger.2.promotion.relegation | German Bundesliga 2. Promotion/Relegation Playoffs | 2. Bundesliga Pro/Rel | 1
+eng.trophy | English EFL Trophy | EFL Trophy | 1
+eng.4 | English League Two | EFL League Two | 11
+sco.2 | Scottish Championship | SPFL Championship | 2
+sco.1.promotion.relegation | Scottish Premiership Promotion/Relegation Playoffs | SPFL Premiership Pro/Rel | 1
+eng.5 | English National League | National League | 11
+sco.tennents_qual | Scottish Cup Qualifying | Scottish Cup Qualifying | 9
+sco.2.promotion.relegation | Scottish Championship Promotion/Relegation Playoffs | SPFL Championship Pro/Rel | 1
+aff.championship | ASEAN Championship | ASEAN Champ | 1
+sco.challenge | Scottish League Challenge Cup | SPFL Challenge Cup | 8
+ned.w.knvb_cup | Dutch KNVB Beker Vrouwen | Dutch Vrouwen KNVB Beker | 1
+swe.1 | Swedish Allsvenskan | Swedish Allsvenskan | 8
+ned.w.1 | Dutch Vrouwen Eredivisie | Dutch Vrouwen Eredivisie | 5
+ned.2 | Dutch Keuken Kampioen Divisie | Keuken Kampioen Divisie | 2
+swe.1.promotion.relegation | Swedish Allsvenskan Promotion/Relegation Playoffs | Swedish Allsvenskan Pro/Rel | 1
+ned.3.promotion.relegation | Dutch Tweede Divisie Promotion/Relegation Playoffs | Dutch Playoffs 3/4 | 1
+den.1 | Danish Superliga | Danish Superliga | 1
+ned.playoff.relegation | Dutch Eredivisie Promotion/Relegation Playoffs | Eredivisie Pro/Rel | 1
+arg.1 | Argentine Liga Profesional de Fútbol | Argentine LPF | 2
+nor.1.promotion.relegation | Norwegian Eliteserien Promotion/Relegation Playoffs | Norwegian Eliteserien Pro/Rel | 1
+nor.1 | Norwegian Eliteserien | Norwegian Eliteserien | 1
+conmebol.sudamericana | CONMEBOL Sudamericana | CONMEBOL Sudamericana | 1
+arg.trofeo_de_la_campeones | Argentine Trofeo de Campeones | Argentine Trofeo de Campeones | 1
+conmebol.recopa | CONMEBOL Recopa | CONMEBOL Recopa | 1
+arg.copa | Copa Argentina | Copa Argentina | 1
+arg.copa_de_la_superliga | Argentine Copa de la Superliga | ASUPERPLIGA | 1
+arg.2 | Argentine Nacional B | Argentine Nacional B | 2
+arg.supercopa.internacional | Argentine Supercopa Internacional | Supercopa Internacional | 1
+bra.2 | Brazilian Serie B | Brazil Serie B | 1
+bra.copa_do_brazil | Copa do Brasil | Copa do Brazil | 1
+bra.camp.gaucho | Brazilian Campeonato Gaucho | Brazil Gaucho | 1
+bra.1 | Brazilian Serie A | Brazil Serie A | 10
+arg.3 | Argentine Primera B | Argentine Primera B | 2
+arg.supercopa | Argentine Supercopa | Argentine Supercopa | 1
+bra.camp.carioca | Brazilian Campeonato Carioca | Brazil Carioca | 3
+bra.camp.mineiro | Brazilian Campeonato Mineiro | Brazil Mineiro | 1
+bra.camp.paulista | Brazilian Campeonato Paulista | Brazil Paulista | 8
+chi.1.promotion.relegation | Chilean Primera División Promotion/Relegation Playoffs | Chilean Pro/Rel | 1
+chi.copa_chi | Copa Chile | Copa Chile | 1
+uru.1 | Liga AUF Uruguaya | Liga AUF Uruguaya | 1
+chi.super_cup | Chilean Supercopa | Chilean Supercopa | 1
+chi.1 | Chilean Primera División | Chilean Primera | 6
+col.1 | Colombian Primera A | Colombian Primera A | 2
+uru.2 | Segunda División de Uruguay | Seg | 6
+bra.supercopa_do_brazil | Brazilian Supercopa Rei | Supercopa Rei | 1
+per.1 | Peruvian Liga 1 | Peru Liga 1 | 1
+col.superliga | Colombian Superliga | Colombian Superliga | 1
+par.1 | Paraguayan Primera División | Paraguayan Primera | 1
+col.copa | Copa Colombia | Copa Colombia | 2
+par.1.supercopa | Paraguayan Supercopa | Paraguayan Supercopa | 1
+bol.ply.rel | Bolivian Liga Profesional Promotion/Relegation Playoffs | Bolivian Liga Pro/Rel | 1
+ecu.1 | LigaPro Ecuador | LigaPro Ecuador | 1
+ven.1 | Venezuelan Primera División | Liga FUTVE | 1
+jpn.1 | Japanese J.League | Japanese J1 League | 5
+bol.1 | Bolivian Liga Profesional | Bolivian Liga Profesional | 3
+crc.1 | Costa Rican Primera Division | Liga FPD | 4
+concacaf.u23 | CONCACAF U23 Tournament | Conc U23 | 1
+concacaf.central.american.cup | Concacaf Central American Cup | Concacaf Central American Cup | 1
+concacaf.champions_cup | CONCACAF Champions Cup | Conc CC | 1
+mex.campeon | Mexican Campeon de Campeones | Campeon de Campeones | 1
+bol.copa | Copa Bolivia | Copa Bolivia | 1
+hon.1 | Honduran Liga Nacional | Honduran Liga Nacional | 1
+slv.1 | Salvadoran Primera Division | Salvadoran Primera | 2
+gua.1 | Guatemalan Liga Nacional | Guatemalan Liga Nacional | 6
+fifa.intercontinental.cup | Intercontinental Cup (India) | Intercontinental Cup (India) | 1
+afc.saff.championship | SAFF Championship | SAFF Championship | 1
+ind.1 | Indian Super League | Indian Super League | 1
+caf.cosafa | COSAFA Cup | COSAFA Cup | 2
+ind.2 | Indian Football League | Indian Football League | 2
+global.gulf_cup | Arabian Gulf Cup | Arabian Gulf Cup | 1
+caf.confed | CAF Confederation Cup | CAF Confederation Cup | 1
+caf.champions | CAF Champions League | CAF Champions League | 3
+chn.1.promotion.relegation | Chinese Super League Promotion/Relegation Playoffs | Chinese Pro/Rel | 2
+usa.ncaa.w.1 | NCAA Women's Soccer | CWSOC | 8
+usa.ncaa.m.1 | NCAA Men's Soccer | CMSOC | 1
+rsa.1 | South African Premiership | South African Premiership | 3
