@@ -326,12 +326,12 @@ fun FeatureCard(title: String, sub: String, icon: String, brush: Brush, modifier
     FocusBox(modifier, shape = RoundedCornerShape(26.u), onClick = onClick) {
         Box(Modifier.fillMaxSize().background(brush))
         Row(Modifier.fillMaxSize().padding(horizontal = 30.u, vertical = 16.u), verticalAlignment = Alignment.CenterVertically) {
-            T(icon, 90)
+            T(icon, 64)
             Spacer(Modifier.width(22.u))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                T(title, 42, C.White, FontWeight.Bold, maxLines = 1)
+                T(title, 30, C.White, FontWeight.Bold, maxLines = 1)
                 Spacer(Modifier.height(6.u))
-                if (extra != null) extra() else T(sub, 26, C.GoldSoft, maxLines = 1)
+                if (extra != null) extra() else T(sub, 20, C.GoldSoft, maxLines = 1)
             }
         }
     }
