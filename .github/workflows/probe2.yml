@@ -10,7 +10,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          mkdir out; cd out
+          set +e; mkdir out; cd out
           c() { curl -sL -m 60 -A "IslamicSmartTVLauncher/1.0" "$2" -o "$1" || echo "FAIL $1" > "$1"; }
           B="https://www.thesportsdb.com/api/v1/json/3"
           for k in Algeria Egypt Morocco Tunisia Libya Mauritania Saudi%20Arabia UAE United%20Arab%20Emirates Qatar Kuwait Bahrain Oman Iraq Jordan Lebanon Syria Palestine Yemen Iran Turkey Israel; do c "lg_$k.json" "$B/search_all_leagues.php?c=$k&s=Soccer"; done
