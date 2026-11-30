@@ -195,6 +195,9 @@ fun ScoresScreen(e: Engine) {
         when (sc.tab) { 0 -> it.state == "in"; 1 -> it.state == "pre"; else -> it.state == "post" }
     }.sortedWith(compareByDescending<Match> { it.home in favT || it.away in favT }.thenBy { if (sc.tab == 2) -it.startMs else it.startMs })
     ScreenFrame(s("scores")) {
+        Tabs(listOf("⚽ " + s("scores") + " — ESPN", "🌍 " + (if (LocalLang.current == "ar") "الدوريات العربية والإقليمية" else if (LocalLang.current == "fr") "Ligues arabes" else "Arab & regional leagues")), sc.mode) { sc.mode = it }
+        Spacer(Modifier.height(10.u))
+        if (sc.mode == 1) { ArabPane(e); return@ScreenFrame }
         Tabs(listOf(s("live"), s("upcoming"), s("finished")), sc.tab) { sc.tab = it }
         Spacer(Modifier.height(10.u))
         Row(horizontalArrangement = Arrangement.spacedBy(10.u), modifier = Modifier.fillMaxWidth()) {

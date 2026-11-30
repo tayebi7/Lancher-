@@ -31,7 +31,20 @@ object ScoresRepo {
         League("fra.1", "الدوري الفرنسي", "Ligue 1", "Ligue 1"),
         League("ksa.1", "الدوري السعودي", "Saudi Pro League", "Saudi Pro League"),
         League("caf.nations", "كأس أمم أفريقيا", "CAN", "Africa Cup of Nations"),
-        League("fifa.world", "كأس العالم", "Coupe du monde", "World Cup")
+        League("fifa.world", "كأس العالم", "Coupe du monde", "World Cup"),
+        // ↓ بطولات عربية وآسيوية وإفريقية متوفرة فعلاً في مزوّد ESPN (تم التحقق منها)
+        League("ksa.kings.cup", "كأس الملك السعودي", "Coupe du Roi (KSA)", "Saudi King's Cup"),
+        League("tur.1", "الدوري التركي الممتاز", "Super Lig", "Turkish Super Lig"),
+        League("afc.champions", "دوري أبطال آسيا للنخبة", "LdC Asie Elite", "AFC Champions League Elite"),
+        League("afc.cup", "دوري أبطال آسيا 2", "LdC Asie 2", "AFC Champions League Two"),
+        League("afc.asian.cup", "كأس آسيا", "Coupe d'Asie", "AFC Asian Cup"),
+        League("caf.champions", "دوري أبطال إفريقيا", "LdC Afrique", "CAF Champions League"),
+        League("caf.confed", "كأس الكونفدرالية الإفريقية", "Coupe de la Confédération", "CAF Confederation Cup"),
+        League("caf.nations_qual", "تصفيات كأس أمم إفريقيا", "Qualif. CAN", "AFCON Qualifying"),
+        League("caf.championship", "بطولة أفريقيا للاعبين المحليين", "CHAN", "African Nations Championship"),
+        League("global.gulf_cup", "كأس الخليج العربي", "Coupe du Golfe", "Arabian Gulf Cup"),
+        League("fifa.worldq.caf", "تصفيات كأس العالم - إفريقيا", "Qualif. Mondial CAF", "World Cup Qualifying - CAF"),
+        League("fifa.worldq.afc", "تصفيات كأس العالم - آسيا", "Qualif. Mondial AFC", "World Cup Qualifying - AFC")
     )
 
     private val isoNoSec = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm")

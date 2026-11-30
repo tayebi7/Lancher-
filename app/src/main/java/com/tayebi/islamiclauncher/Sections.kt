@@ -128,6 +128,7 @@ class ScoresState(private val e: Engine) {
     var loading by mutableStateOf(false)
     var failed by mutableStateOf(false)
     var tab by mutableIntStateOf(0)   // 0 live, 1 upcoming, 2 finished
+    var mode by mutableIntStateOf(0)  // 0 ESPN مباشر، 1 الدوريات العربية
     var updatedMs by mutableStateOf(0L)
     private val seen = HashSet<String>()
     private val known = HashSet<String>()

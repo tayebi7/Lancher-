@@ -83,6 +83,7 @@ fun ChannelsScreen(e: Engine) {
 @Composable
 fun VideoOverlay(e: Engine) {
     val ch = e.channels.playing ?: return
+    if (com.tayebi.islamiclauncher.isYoutube(ch.url)) { YoutubeOverlay(e, ch); return }
     var info by remember(ch.url) { mutableStateOf(true) }
     var ready by remember(ch.url) { mutableStateOf(false) }
     val player = e.channels.player
@@ -368,6 +369,43 @@ fun SnapshotTile(e: Engine, modifier: Modifier) {
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             CamImage(cam.imageUrl, Modifier.fillMaxSize(), 10_000)
             T("📷 " + cam.name, 16, C.White, FontWeight.Bold, Modifier.align(Alignment.BottomStart).background(Color(0x99000000)).padding(horizontal = 8.u), maxLines = 1)
+        }
+    }
+}
+
+
+@Composable
+private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channel) {
+    val ctx = LocalContext.current
+    val id = com.tayebi.islamiclauncher.youtubeId(ch.url)
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(id) { delay(400); runCatching { fr.requestFocus() } }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        AndroidView(factory = { c ->
+            android.webkit.WebView(c).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.mediaPlaybackRequiresUserGesture = false
+                webChromeClient = android.webkit.WebChromeClient()
+                setBackgroundColor(android.graphics.Color.BLACK)
+                keepScreenOn = true
+                val html = "<html><body style='margin:0;background:#000'><iframe width='100%' height='100%' style='border:0;position:absolute;top:0;left:0' " +
+                    "src='https://www.youtube.com/embed/$id?autoplay=1&playsinline=1&rel=0&modestbranding=1' allow='autoplay; fullscreen; encrypted-media' allowfullscreen></iframe></body></html>"
+                loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null)
+            }
+        }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
+        Row(
+            Modifier.align(Alignment.TopCenter).padding(top = 24.u).background(Color(0xCC000000), RoundedCornerShape(30.u)).padding(horizontal = 24.u, vertical = 8.u),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)
+        ) {
+            RemoteImage(ch.logo, Modifier.size(52.u), fallback = "📺")
+            T(ch.name, 30, C.White, FontWeight.Bold, maxLines = 1)
+            Button(s("open_youtube"), Modifier.width(380.u), fr) {
+                try {
+                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    e.channels.stop()
+                } catch (t: Exception) { e.toast(e.t("error_generic")) }
+            }
         }
     }
 }

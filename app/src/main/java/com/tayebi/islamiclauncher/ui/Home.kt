@@ -41,6 +41,7 @@ import com.tayebi.islamiclauncher.i18n.hijriLine
 import com.tayebi.islamiclauncher.i18n.weatherEmoji
 import com.tayebi.islamiclauncher.i18n.weatherText
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -77,11 +78,15 @@ fun Sidebar(e: Engine) {
         SideItem(Screen.About, "ℹ️", "about")
     )
     val ls = androidx.compose.foundation.lazy.rememberLazyListState()
-    Box(Modifier.width(250.u).fillMaxHeight()) {
+    val sc = androidx.compose.runtime.rememberCoroutineScope()
+    Column(Modifier.width(250.u).fillMaxHeight().padding(top = 52.u, bottom = 46.u)) {
+        if (ls.canScrollBackward) FocusBox(Modifier.fillMaxWidth().height(40.u).padding(horizontal = 14.u), shape = RoundedCornerShape(14.u), onClick = { sc.launch { ls.animateScrollBy(-380f) } }) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("▲", 22, C.Gold) }
+        } else Spacer(Modifier.height(40.u))
         androidx.compose.foundation.lazy.LazyColumn(
-            Modifier.fillMaxSize(),
+            Modifier.weight(1f).fillMaxWidth(),
             state = ls,
-            contentPadding = PaddingValues(top = 70.u, bottom = 60.u, start = 14.u, end = 14.u),
+            contentPadding = PaddingValues(top = 6.u, bottom = 6.u, start = 14.u, end = 14.u),
             verticalArrangement = Arrangement.spacedBy(8.u)
         ) {
             items(items.size) { idx ->
@@ -102,8 +107,9 @@ fun Sidebar(e: Engine) {
                 }
             }
         }
-        if (ls.canScrollBackward) T("▲", 22, C.Gold, modifier = Modifier.align(Alignment.TopCenter).padding(top = 44.u))
-        if (ls.canScrollForward) T("▼", 22, C.Gold, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 36.u))
+        if (ls.canScrollForward) FocusBox(Modifier.fillMaxWidth().height(40.u).padding(horizontal = 14.u), shape = RoundedCornerShape(14.u), onClick = { sc.launch { ls.animateScrollBy(380f) } }) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("▼", 22, C.Gold) }
+        } else Spacer(Modifier.height(40.u))
     }
 }
 
@@ -246,10 +252,10 @@ fun WeatherCard(e: Engine, modifier: Modifier = Modifier) {
     FocusBox(
         modifier,
         shape = RoundedCornerShape(30.u),
-        bg = Color(0xCC0A2350),
-        focusBg = Color(0xEE123B7A),
+        bg = Color(0xF00A2350),
+        focusBg = Color(0xFF123B7A),
         focusScale = 1.02f,
-        onClick = { e.dlg = Dlg.City(CityTarget.Weather) }
+        onClick = { e.go(Screen.Weather) }
     ) {
         Column(Modifier.fillMaxSize().padding(24.u)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -274,6 +280,19 @@ fun WeatherCard(e: Engine, modifier: Modifier = Modifier) {
                     T("🌡️ ${Math.round(w.hi)}°↑ ${Math.round(w.lo)}°↓", 26)
                     T("💧 ${w.humidity}%", 26)
                     T("💨 ${Math.round(w.wind)} ${s("wind")}", 26)
+                }
+                if (w.days.size > 1) {
+                    Spacer(Modifier.height(8.u))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        w.days.drop(1).take(4).forEach { d ->
+                            val dn = try { java.time.LocalDate.parse(d.date).dayOfWeek.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale(lang)) } catch (x: Exception) { "" }
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                T(dn, 20, C.GoldSoft, maxLines = 1)
+                                T(weatherEmoji(d.code, true), 36)
+                                T("${Math.round(d.hi)}° / ${Math.round(d.lo)}°", 20, C.White, maxLines = 1)
+                            }
+                        }
+                    }
                 }
                 if (e.weatherFailed || !e.online) {
                     Spacer(Modifier.height(4.u))

@@ -113,6 +113,7 @@ private val S: Map<String, Array<String>> = mapOf(
     "lib_sacred" to L("القرآن والتفسير والأذكار", "Coran, tafsir et adhkar", "Quran, tafsir & adhkar"),
     "lib_hadith_books" to L("كتب الحديث", "Livres de hadith", "Hadith books"),
     "lib_saved" to L("الأحاديث المحفوظة", "Hadiths enregistrés", "Saved hadiths"),
+    "open_youtube" to L("فتح في تطبيق يوتيوب", "Ouvrir dans YouTube", "Open in YouTube app"),
     "iptv" to L("IPTV PLAYER", "IPTV PLAYER", "IPTV PLAYER"),
     "library_sub" to L("القرآن والتفسير والحديث والأذكار", "Coran, tafsir, hadith, adhkar", "Quran, tafsir, hadith, adhkar"),
     "minute" to L("دقيقة", "minute", "minute"),

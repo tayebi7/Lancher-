@@ -29,6 +29,11 @@ import java.time.ZoneId
 import java.util.Locale
 
 // ───────────── القنوات ─────────────
+/** بثّ يوتيوب: يُعرض داخل التطبيق (WebView) مع زر لفتحه في تطبيق يوتيوب/SmartTube. */
+fun isYoutube(url: String) = url.contains("youtube.com/") || url.contains("youtu.be/")
+fun youtubeId(url: String): String =
+    Regex("(?:v=|youtu\\.be/|/live/|/embed/)([A-Za-z0-9_-]{11})").find(url)?.groupValues?.get(1).orEmpty()
+
 class ChannelState(private val e: Engine) {
     private val repo = ChannelRepo(e.app)
     val keys = listOf("religious", "dz", "sp_dz", "sp_ar", "sp_world", "arabic")
@@ -95,6 +100,7 @@ class ChannelState(private val e: Engine) {
     }
 
     private fun alive(ch: Channel): Boolean {
+        if (isYoutube(ch.url)) return true
         fun req(method: String): Int? = try {
             val c = java.net.URL(ch.url).openConnection() as java.net.HttpURLConnection
             c.connectTimeout = 6000; c.readTimeout = 6000; c.instanceFollowRedirects = true
@@ -138,6 +144,7 @@ class ChannelState(private val e: Engine) {
     fun play(c: Channel) {
         e.audio.player.pause()
         playing = c; useVlc = false; vlcReady = false
+        if (isYoutube(c.url)) { runCatching { player.stop() }; return }
         try {
             val f = DefaultHttpDataSource.Factory()
                 .setAllowCrossProtocolRedirects(true)

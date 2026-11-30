@@ -88,6 +88,8 @@ class Engine(val app: Application) {
     val channels = ChannelState(this)
     val podcast = PodcastState(this)
     val iptv = IptvState(this)
+    val arab = ArabScoresState(this)
+    val sh = ShamelaState(this)
     val cameras = CameraState(this)
     val alarms = AlarmState(this)
     val tafsir = TafsirState(this)
@@ -281,6 +283,7 @@ class Engine(val app: Application) {
         if (sc == Screen.Currency) currency.load()
         if (sc == Screen.Channels) channels.load()
         if (sc == Screen.Iptv) iptv.onOpen()
+        if (sc == Screen.Library) sh.load()
         if (sc == Screen.Weather && weather == null) refreshWeather()
         if (sc == Screen.Tafsir || sc == Screen.Names) q.loadChapters()
         if (sc == Screen.Scores) { s.sp.edit().putBoolean("scores_used", true).apply(); scores.load(); if (s.goalAlerts.value) notifPermLauncher?.invoke() }
@@ -289,6 +292,9 @@ class Engine(val app: Application) {
     fun back() {
         when {
             screen == Screen.Iptv && iptv.onBack() -> {}
+            screen == Screen.Library && sh.back() -> {}
+            screen == Screen.Scores && scores.mode == 1 && arab.back() -> {}
+            screen == Screen.Scores && scores.mode == 1 -> scores.mode = 0
             channels.playing != null -> channels.stop()
             screen == Screen.Cameras && (cameras.editing >= 0 || cameras.full >= 0) -> { if (cameras.editing >= 0) cameras.editing = -1 else cameras.full = -1 }
             screen == Screen.Alarm && alarms.editing != null -> alarms.editing = null
