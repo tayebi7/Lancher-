@@ -167,16 +167,16 @@ fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
                                     }
                                 }
                                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.u)) {
-                                    items(shown) { it: FeedItem ->
+                                    items(shown) { fi: FeedItem ->
                                         FocusBox(Modifier.fillMaxWidth().height(120.u), shape = RoundedCornerShape(16.u), focusScale = 1.01f, onClick = {
-                                            e.ytChannel = if (it.link.contains("youtu.be")) Channel(it.title, it.link, it.img, "y") else Channel(it.title, "web:" + it.link, it.img, "w")
+                                            e.ytChannel = if (fi.link.contains("youtu.be")) Channel(fi.title, fi.link, fi.img, "y") else Channel(fi.title, "web:" + fi.link, fi.img, "w")
                                         }) {
                                             Row(Modifier.fillMaxSize().padding(8.u), verticalAlignment = Alignment.CenterVertically) {
-                                                if (it.img.isNotEmpty()) { RemoteImage(it.img, Modifier.width(190.u).fillMaxHeight(), ContentScale.Crop); Spacer(Modifier.width(14.u)) }
+                                                if (fi.img.isNotEmpty()) { RemoteImage(fi.img, Modifier.width(190.u).fillMaxHeight(), ContentScale.Crop); Spacer(Modifier.width(14.u)) }
                                                 Column(Modifier.weight(1f)) {
-                                                    T(it.title, 24, C.White, FontWeight.Bold, maxLines = 2)
-                                                    if (it.desc.isNotEmpty() && !it.link.contains("youtu.be")) T(it.desc, 19, C.GoldSoft, maxLines = 2)
-                                                    if (it.date.isNotEmpty()) T(it.date, 17, Color(0xAAFFFFFF), maxLines = 1)
+                                                    T(fi.title, 24, C.White, FontWeight.Bold, maxLines = 2)
+                                                    if (fi.desc.isNotEmpty() && !fi.link.contains("youtu.be")) T(fi.desc, 19, C.GoldSoft, maxLines = 2)
+                                                    if (fi.date.isNotEmpty()) T(fi.date, 17, Color(0xAAFFFFFF), maxLines = 1)
                                                 }
                                             }
                                         }
