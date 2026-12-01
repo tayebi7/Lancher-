@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.tayebi.islamiclauncher.MainActivity">
+    <subtype
+        android:label="عربي"
+        android:imeSubtypeLocale="ar"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="Français"
+        android:imeSubtypeLocale="fr"
+        android:imeSubtypeMode="keyboard" />
+    <subtype
+        android:label="English"
+        android:imeSubtypeLocale="en_US"
+        android:imeSubtypeMode="keyboard" />
+</input-method>

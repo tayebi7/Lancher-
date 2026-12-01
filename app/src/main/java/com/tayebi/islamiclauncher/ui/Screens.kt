@@ -96,6 +96,8 @@ fun SettingsScreen(e: Engine) {
     val isHome = e.isDefaultHome()
     val rows = listOf(
         Row3(s("launcher_status"), if (isHome) s("launcher_on") else s("launcher_off")) { e.openHomeChooser() },
+        Row3(s("kb_enable"), s("kb_enable_sub")) { try { e.app.startActivity(android.content.Intent(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (t: Throwable) { e.toast("settings ✗") } },
+        Row3(s("kb_choose"), s("kb_choose_sub")) { try { (e.app.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).showInputMethodPicker() } catch (t: Throwable) { e.toast("✗") } },
         Row3(s("prayer_city"), e.prayerPlace().full()) { e.dlg = Dlg.City(CityTarget.Prayer) },
         Row3(s("weather_city"), if (e.s.weatherSame.value) s("same_as_prayer") else e.weatherPlace().full()) { e.dlg = Dlg.City(CityTarget.Weather) },
         Row3(s("same_as_prayer"), if (e.s.weatherSame.value) s("on") else s("off")) { e.setWeatherSame(!e.s.weatherSame.value) },

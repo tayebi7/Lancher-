@@ -77,7 +77,7 @@ fun Sidebar(e: Engine) {
         SideItem(Screen.Currency, "💱", "currency"),
         SideItem(Screen.Iptv, "📡", "iptv"),
         SideItem(Screen.DzTv, "img:dz_tv", "dz_channels"),
-        SideItem(Screen.Women, "👩", "women"),
+        SideItem(Screen.Women, "📰", "magazine"),
         SideItem(Screen.Podcast, "🎙", "podcast"),
         SideItem(Screen.Cameras, "📷", "cameras"),
         SideItem(Screen.Alarm, "⏰", "alarm"),
@@ -372,9 +372,8 @@ fun FeatureCard(title: String, sub: String, icon: String, brush: Brush, modifier
             T(icon, 64)
             Spacer(Modifier.width(22.u))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
-                T(title, 30, C.White, FontWeight.Bold, maxLines = 1)
-                Spacer(Modifier.height(6.u))
-                if (extra != null) extra() else T(sub, 20, C.GoldSoft, maxLines = 1)
+                T(title, 34, C.White, FontWeight.Bold, maxLines = 1)
+                if (extra != null) extra() else if (sub.isNotEmpty()) { Spacer(Modifier.height(6.u)); T(sub, 20, C.GoldSoft, maxLines = 1) }
             }
         }
     }
@@ -386,10 +385,10 @@ fun BottomCards(e: Engine) {
     val hadithBrush = Brush.horizontalGradient(listOf(Color(0xE6341A5E), Color(0xE6071A3E)))
     val langBrush = Brush.horizontalGradient(listOf(Color(0xE6143F66), Color(0xE6071A3E)))
     Row(Modifier.fillMaxWidth().height(100.u), horizontalArrangement = Arrangement.spacedBy(16.u)) {
-        FeatureCard(s("quran"), s("read_listen"), "📖", quranBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Quran) }
-        FeatureCard(s("hadith"), s("read_search"), "📜", hadithBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Hadith) }
-        FeatureCard(s("languages"), s("languages_short"), "🌍", langBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Languages) }
-        FeatureCard(s("kids"), s("kids_sub"), "🧸", Brush.horizontalGradient(listOf(Color(0xE6C2410C), Color(0xE67A1FA0))), Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Kids) }
+        FeatureCard(s("quran"), "", "📖", quranBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Quran) }
+        FeatureCard(s("hadith"), "", "📜", hadithBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Hadith) }
+        FeatureCard(s("languages"), "", "🌍", langBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Languages) }
+        FeatureCard(s("kids"), "", "🧸", Brush.horizontalGradient(listOf(Color(0xE6C2410C), Color(0xE67A1FA0))), Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Kids) }
     }
 }
 

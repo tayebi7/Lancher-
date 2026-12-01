@@ -298,8 +298,11 @@ class Engine(val app: Application) {
         if (sc == Screen.Scores) { s.sp.edit().putBoolean("scores_used", true).apply(); scores.load(); if (s.goalAlerts.value) notifPermLauncher?.invoke() }
     }
 
+    var backHook: (() -> Boolean)? = null
+
     fun back() {
         when {
+            backHook?.invoke() == true -> {}
             screen == Screen.Iptv && iptv.onBack() -> {}
             screen == Screen.Library && sh.back() -> {}
             screen == Screen.Scores && scores.mode == 1 && arab.back() -> {}

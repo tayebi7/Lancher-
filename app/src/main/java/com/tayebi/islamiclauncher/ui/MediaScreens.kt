@@ -300,6 +300,7 @@ fun SnapshotTile(e: Engine, modifier: Modifier) {
 @Composable
 private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channel) {
     val ctx = LocalContext.current
+    if (ch.url.startsWith("web:")) { WebOverlay(e, ch.name, ch.url.removePrefix("web:")); return }
     val isLive = ch.url.startsWith("live:")
     val id = if (isLive) ch.url.removePrefix("live:") else com.tayebi.islamiclauncher.youtubeId(ch.url)
     val src = if (isLive) "https://www.youtube.com/embed/live_stream?channel=$id&autoplay=1&playsinline=1&rel=0" else "https://www.youtube.com/embed/$id?autoplay=1&playsinline=1&rel=0&modestbranding=1"
@@ -331,6 +332,40 @@ private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channe
                     e.ytChannel = null
                 } catch (t: Exception) { e.toast(e.t("error_generic")) }
             }
+        }
+    }
+}
+
+/** عرض صفحة ويب رسمية داخل التطبيق (للجرائد والمواقع التي لا تقدّم RSS/API). الرجوع يغلقها. */
+@Composable
+fun WebOverlay(e: Engine, title: String, url: String) {
+    val ctx = LocalContext.current
+    val fr = remember { FocusRequester() }
+    LaunchedEffect(url) { delay(500); runCatching { fr.requestFocus() } }
+    Box(Modifier.fillMaxSize().background(Color.White)) {
+        AndroidView(factory = { c ->
+            android.webkit.WebView(c).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                settings.loadWithOverviewMode = true
+                settings.useWideViewPort = true
+                settings.userAgentString = "Mozilla/5.0 (Linux; Android 11; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+                webChromeClient = android.webkit.WebChromeClient()
+                webViewClient = android.webkit.WebViewClient()
+                isFocusable = true; isFocusableInTouchMode = true
+                loadUrl(url)
+            }
+        }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
+        Row(
+            Modifier.align(Alignment.BottomCenter).padding(bottom = 18.u).background(Color(0xDD000000), RoundedCornerShape(30.u)).padding(horizontal = 24.u, vertical = 8.u),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)
+        ) {
+            T(title, 26, C.White, FontWeight.Bold, Modifier.width(700.u), maxLines = 1)
+            Button(s("open_browser"), Modifier.width(380.u), fr) {
+                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); e.ytChannel = null }
+                catch (t: Exception) { e.toast(e.t("error_generic")) }
+            }
+            Button("✕", Modifier.width(120.u)) { e.ytChannel = null }
         }
     }
 }
