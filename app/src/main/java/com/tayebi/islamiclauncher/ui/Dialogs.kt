@@ -6,6 +6,7 @@ import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -91,7 +92,7 @@ fun TextInput(value: String, onValue: (String) -> Unit, hint: String, modifier: 
     if (requester != null) m = m.then(Modifier.focusRequesterCompat(requester))
     FocusBox(m, shape = RoundedCornerShape(18.u), focusScale = 1f, onClick = { open = true }) {
         Row(Modifier.fillMaxSize().padding(horizontal = 24.u), verticalAlignment = Alignment.CenterVertically) {
-            T(if (value.isEmpty()) hint else value, 30, if (value.isEmpty()) C.Muted else C.White, Modifier.weight(1f), maxLines = 1)
+            T(if (value.isEmpty()) hint else value, 30, if (value.isEmpty()) C.Muted else C.White, modifier = Modifier.weight(1f), maxLines = 1)
             T("⌨", 34, C.Gold)
         }
     }
