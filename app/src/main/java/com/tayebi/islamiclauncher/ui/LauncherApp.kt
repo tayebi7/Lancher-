@@ -57,12 +57,13 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
                         Screen.Background -> BgScreen(e)
                         Screen.About -> AboutScreen(e)
                         Screen.Iptv -> IptvScreen(e)
+                        Screen.Women -> WomenScreen(e)
+                        Screen.Kids -> KidsScreen(e)
+                        Screen.DzTv -> DzTvScreen(e)
                     }
                 }
             }
             OrnamentFrame()
-            DhikrPopupLoop(e)
-            DhikrPopup(e)
             Dialogs(e, activity)
             e.adhanBanner?.let { msg ->
                 Box(Modifier.fillMaxSize().padding(top = 40.u), contentAlignment = Alignment.TopCenter) {

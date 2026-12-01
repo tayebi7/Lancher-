@@ -300,7 +300,9 @@ fun SnapshotTile(e: Engine, modifier: Modifier) {
 @Composable
 private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channel) {
     val ctx = LocalContext.current
-    val id = com.tayebi.islamiclauncher.youtubeId(ch.url)
+    val isLive = ch.url.startsWith("live:")
+    val id = if (isLive) ch.url.removePrefix("live:") else com.tayebi.islamiclauncher.youtubeId(ch.url)
+    val src = if (isLive) "https://www.youtube.com/embed/live_stream?channel=$id&autoplay=1&playsinline=1&rel=0" else "https://www.youtube.com/embed/$id?autoplay=1&playsinline=1&rel=0&modestbranding=1"
     val fr = remember { FocusRequester() }
     LaunchedEffect(id) { delay(400); runCatching { fr.requestFocus() } }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -313,7 +315,7 @@ private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channe
                 setBackgroundColor(android.graphics.Color.BLACK)
                 keepScreenOn = true
                 val html = "<html><body style='margin:0;background:#000'><iframe width='100%' height='100%' style='border:0;position:absolute;top:0;left:0' " +
-                    "src='https://www.youtube.com/embed/$id?autoplay=1&playsinline=1&rel=0&modestbranding=1' allow='autoplay; fullscreen; encrypted-media' allowfullscreen></iframe></body></html>"
+                    "src='$src' allow='autoplay; fullscreen; encrypted-media' allowfullscreen></iframe></body></html>"
                 loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "utf-8", null)
             }
         }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
@@ -325,7 +327,7 @@ private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channe
             T(ch.name, 30, C.White, FontWeight.Bold, maxLines = 1)
             Button(s("open_youtube"), Modifier.width(380.u), fr) {
                 try {
-                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://www.youtube.com/watch?v=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(if (isLive) "https://www.youtube.com/channel/$id/live" else "https://www.youtube.com/watch?v=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                     e.ytChannel = null
                 } catch (t: Exception) { e.toast(e.t("error_generic")) }
             }

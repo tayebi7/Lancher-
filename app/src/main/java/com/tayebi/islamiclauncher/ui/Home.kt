@@ -76,7 +76,8 @@ fun Sidebar(e: Engine) {
         SideItem(Screen.Radio, "📻", "radio"),
         SideItem(Screen.Currency, "💱", "currency"),
         SideItem(Screen.Iptv, "📡", "iptv"),
-        SideItem(null, "📺", "dz1") { e.ytChannel = com.tayebi.islamiclauncher.data.Channel("القناة الجزائرية الأولى", "https://youtu.be/Btl1DHYwLf0", "https://i.imgur.com/F0DOrxX.png", "dz1") },
+        SideItem(Screen.DzTv, "img:dz_tv", "dz_channels"),
+        SideItem(Screen.Women, "👩", "women"),
         SideItem(Screen.Podcast, "🎙", "podcast"),
         SideItem(Screen.Cameras, "📷", "cameras"),
         SideItem(Screen.Alarm, "⏰", "alarm"),
@@ -134,7 +135,11 @@ fun Sidebar(e: Engine) {
                     onClick = { if (item.action != null) item.action.invoke() else e.go(item.sc!!) }
                 ) {
                     Column(Modifier.fillMaxSize().padding(2.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        T(item.icon, 40, if (sel) C.Navy else C.GoldSoft)
+                        if (item.icon.startsWith("img:")) {
+                            val rid = androidx.compose.ui.platform.LocalContext.current.let { c -> c.resources.getIdentifier(item.icon.removePrefix("img:"), "drawable", c.packageName) }
+                            if (rid != 0) Image(androidx.compose.ui.res.painterResource(rid), null, Modifier.size(46.u), contentScale = androidx.compose.ui.layout.ContentScale.Fit)
+                            else T("📺", 40, if (sel) C.Navy else C.GoldSoft)
+                        } else T(item.icon, 40, if (sel) C.Navy else C.GoldSoft)
                         T(s(item.key), 22, if (sel) C.Navy else C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 1)
                     }
                 }
@@ -148,43 +153,44 @@ fun Sidebar(e: Engine) {
 fun Clock(e: Engine) {
     val z = ZoneId.systemDefault()
     val t = Instant.ofEpochMilli(e.nowMs).atZone(z)
-    T(t.format(HM), 92, C.White, FontWeight.Bold)
+    T(t.format(HM), 104, C.White, FontWeight.Bold, font = Fonts.Quran)
 }
 
 @Composable
 fun TopBar(e: Engine) {
     val lang = LocalLang.current
     val today = Instant.ofEpochMilli(e.nowMs).atZone(ZoneId.systemDefault()).toLocalDate()
-    Row(Modifier.fillMaxWidth().height(110.u), verticalAlignment = Alignment.CenterVertically) {
-        Column(horizontalAlignment = Alignment.Start) {
-            T("📅  " + gregorianLine(today, lang), 30, C.White, FontWeight.Medium)
-            Spacer(Modifier.height(4.u))
-            T("🌙  " + hijriLine(today, e.s.hijriAdj.value, lang), 30, C.GoldSoft, FontWeight.Medium)
-        }
-        Spacer(Modifier.width(24.u))
-        Box(Modifier.width(2.u).height(70.u).background(C.Gold.copy(alpha = 0.6f)))
-        Spacer(Modifier.width(24.u))
-        Clock(e)
-        Spacer(Modifier.width(14.u))
-        FocusBox(Modifier.size(64.u), shape = RoundedCornerShape(32.u), onClick = { e.go(Screen.Alarm) }) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("⏰", 34, if (e.alarms.list.any { it.enabled }) C.Gold else C.White) }
-        }
-        Spacer(Modifier.weight(1f))
-        FocusBox(
-            Modifier.height(64.u).width(300.u),
-            shape = RoundedCornerShape(32.u),
-            onClick = { e.dlg = Dlg.City(CityTarget.Prayer) }
-        ) {
-            Row(Modifier.fillMaxSize().padding(horizontal = 22.u), verticalAlignment = Alignment.CenterVertically) {
-                T("📍", 28)
-                Spacer(Modifier.width(10.u))
-                T(e.prayerPlace().short(), 28, C.White, FontWeight.Medium, Modifier.weight(1f), maxLines = 1)
-                T("▾", 26, C.Gold)
+    Box(Modifier.fillMaxWidth().height(120.u)) {
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Column(horizontalAlignment = Alignment.Start) {
+                T("📅  " + gregorianLine(today, lang), 28, C.White, FontWeight.Medium, maxLines = 1)
+                Spacer(Modifier.height(4.u))
+                T("🌙  " + hijriLine(today, e.s.hijriAdj.value, lang), 28, C.GoldSoft, FontWeight.Medium, maxLines = 1)
+            }
+            Spacer(Modifier.weight(1f))
+            FocusBox(
+                Modifier.height(64.u).width(280.u),
+                shape = RoundedCornerShape(32.u),
+                onClick = { e.dlg = Dlg.City(CityTarget.Prayer) }
+            ) {
+                Row(Modifier.fillMaxSize().padding(horizontal = 22.u), verticalAlignment = Alignment.CenterVertically) {
+                    T("📍", 28)
+                    Spacer(Modifier.width(10.u))
+                    T(e.prayerPlace().short(), 26, C.White, FontWeight.Medium, Modifier.weight(1f), maxLines = 1)
+                    T("▾", 26, C.Gold)
+                }
+            }
+            Spacer(Modifier.width(14.u))
+            Box(Modifier.size(64.u), contentAlignment = Alignment.Center) {
+                T(if (e.online) "📶" else "🚫", 38, if (e.online) C.White else Color(0xFFFF8A80))
             }
         }
-        Spacer(Modifier.width(18.u))
-        Box(Modifier.size(64.u), contentAlignment = Alignment.Center) {
-            T(if (e.online) "📶" else "🚫", 38, if (e.online) C.White else Color(0xFFFF8A80))
+        Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically) {
+            Clock(e)
+            Spacer(Modifier.width(14.u))
+            FocusBox(Modifier.size(56.u), shape = RoundedCornerShape(28.u), onClick = { e.go(Screen.Alarm) }) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("⏰", 30, if (e.alarms.list.any { it.enabled }) C.Gold else C.White) }
+            }
         }
     }
 }
@@ -383,7 +389,7 @@ fun BottomCards(e: Engine) {
         FeatureCard(s("quran"), s("read_listen"), "📖", quranBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Quran) }
         FeatureCard(s("hadith"), s("read_search"), "📜", hadithBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Hadith) }
         FeatureCard(s("languages"), s("languages_short"), "🌍", langBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Languages) }
-        FeatureCard("IPTV PLAYER", "M3U · Xtream · EPG", "📡", Brush.horizontalGradient(listOf(Color(0xE61452B8), Color(0xE6071A3E))), Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Iptv) }
+        FeatureCard(s("kids"), s("kids_sub"), "🧸", Brush.horizontalGradient(listOf(Color(0xE6C2410C), Color(0xE67A1FA0))), Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Kids) }
     }
 }
 
@@ -407,12 +413,13 @@ fun HomeScreen(e: Engine) {
     Column(Modifier.fillMaxSize().padding(start = 34.u, end = 34.u, top = 56.u, bottom = 66.u)) {
         TopBar(e)
         Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
-            Column(Modifier.weight(0.28f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.u)) {
-                WeatherCard(e, Modifier.fillMaxWidth().weight(0.68f))
-                LibraryCard(e, Modifier.fillMaxWidth().weight(0.32f))
-            }
-            Box(Modifier.weight(0.42f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
-                SnapshotTile(e, Modifier.size(width = 280.u, height = 110.u))
+            LibraryCard(e, Modifier.weight(0.30f).fillMaxHeight())
+            Column(Modifier.weight(0.40f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(10.u), horizontalAlignment = Alignment.CenterHorizontally) {
+                WeatherBar(e, Modifier.fillMaxWidth().height(132.u))
+                QuoteLine(e, Modifier.fillMaxWidth().height(74.u))
+                Spacer(Modifier.weight(1f))
+                LiveMatchesWidget(e, Modifier.fillMaxWidth().height(110.u))
+                SnapshotTile(e, Modifier.size(width = 280.u, height = 100.u))
             }
             PrayerPanel(e, Modifier.weight(0.30f).fillMaxHeight())
         }
