@@ -1,0 +1,32 @@
+name: probe-data
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch sources
+        run: |
+          mkdir out; cd out
+          curl -sL "https://datasets-server.huggingface.co/rows?dataset=moazeldegwy/Arabic-Nutrition-QA&config=default&split=train&offset=0&length=60" -o nutrition.json || true
+          curl -sL "https://datasets-server.huggingface.co/rows?dataset=HeshamHaroon/arabic-quotes&config=default&split=train&offset=0&length=100" -o quotes.json || true
+          curl -sL "https://datasets-server.huggingface.co/splits?dataset=HeshamHaroon/arabic-quotes" -o quotes_splits.json || true
+          curl -sL "https://datasets-server.huggingface.co/first-rows?dataset=HeshamHaroon/arabic-quotes&config=default&split=train" -o quotes_first.json || true
+          curl -sL "https://fifi.cooking/data/" -o fifi_index.html -w "%{http_code}\n" > fifi_code.txt || true
+          curl -sL "https://api.github.com/repos/amado2k5/fifirecipes-android/git/trees/HEAD?recursive=1" -o fifi_tree.json || true
+          curl -sL "https://raw.githubusercontent.com/amado2k5/fifirecipes-android/HEAD/README.md" -o fifi_readme.md || true
+          curl -sL "https://www.youtube.com/channel/UC2TJu-b6OCHIxW-TvoF5NSQ/live" -o al24.html || true
+          curl -sL "https://www.youtube.com/results?search_query=Almagharibia+TV+live" -H "Accept-Language: en" -o magh.html || true
+          curl -sL "https://www.youtube.com/watch?v=Btl1DHYwLf0" -H "Accept-Language: en" -o dz1.html || true
+          grep -o '"isLiveContent":[a-z]*' dz1.html | head -2 > dz1_live.txt; grep -o '<title>[^<]*' dz1.html >> dz1_live.txt; grep -o '"channelId":"[^"]*' dz1.html | head -2 >> dz1_live.txt
+          grep -o '"channelId":"[^"]*","title":{"simpleText":"[^"]*' magh.html | head -10 > magh_ids.txt || true
+          grep -o 'canonical" href="[^"]*' al24.html | head -2 > al24_live.txt; grep -o '"videoId":"[^"]*","isLive' al24.html | head -2 >> al24_live.txt; grep -o '"isLiveNow":[a-z]*' al24.html | head -2 >> al24_live.txt
+          rm -f dz1.html al24.html magh.html fifi_index.html
+          ls -la
+      - name: Publish
+        run: |
+          cd out; git init -q; git checkout -q -b data-probe
+          git config user.name ci; git config user.email ci@example.com
+          git add -A; git commit -qm probe
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-probe
