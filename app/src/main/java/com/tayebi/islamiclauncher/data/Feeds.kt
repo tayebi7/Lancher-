@@ -24,8 +24,8 @@ object Feeds {
         return parse(xml, max)
     }
 
-    private fun strip(h: String) = h.replace(Regex("<[^>]+>"), " ").replace("&nbsp;", " ").replace("&amp;", "&").replace("&quot;", "\"").replace("&#8217;", "'")
-        .replace(Regex("\\s+"), " ").trim()
+    private fun strip(h: String): String =
+        android.text.Html.fromHtml(h.replace(Regex("<[^>]+>"), " "), android.text.Html.FROM_HTML_MODE_LEGACY).toString().replace('\uFFFC', ' ').replace(Regex("\\s+"), " ").trim()
 
     fun parse(xml: String, max: Int): List<FeedItem> {
         val p = XmlPullParserFactory.newInstance().newPullParser()
