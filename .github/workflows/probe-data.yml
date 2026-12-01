@@ -9,10 +9,12 @@ jobs:
       - name: Fetch sources
         run: |
           mkdir out; cd out
-          for u in manifest.json index.json recipes.json; do curl -sL "https://fifi.cooking/data/$u" -o "fifi_$u" -w "$u %{http_code}\n" >> codes.txt; done
-          curl -sL "https://raw.githubusercontent.com/amado2k5/fifirecipes/HEAD/docs/tv-api.md" -o tv-api.md -w "tvapi %{http_code}\n" >> codes.txt
-          curl -sL "https://api.github.com/repos/amado2k5/fifirecipes-android/contents/app/src/main/java/cooking/fifi/android/data" -o fifi_data_dir.json
-          curl -sL "https://raw.githubusercontent.com/amado2k5/fifirecipes-android/HEAD/app/src/main/java/cooking/fifi/android/data/ApiClient.kt" -o ApiClient.kt
+          B=https://fifi.cooking/data
+          curl -sL $B/tv/index/ar.json -o index_ar.json -w "index %{http_code}\n" >> codes.txt
+          curl -sL $B/tv/feed/ar.json -o feed_ar.json -w "feed %{http_code}\n" >> codes.txt
+          curl -sL $B/tv/kids/ar.json -o kids_ar.json -w "kids %{http_code}\n" >> codes.txt
+          for id in $(python3 -c "import json;d=json.load(open('index_ar.json'));print(' '.join(x['id'] for x in d[:40]))"); do curl -sL $B/recipes/$id.json -o r_$id.json -w "$id %{http_code}\n" >> codes.txt; done
+          for id in $(python3 -c "import json;d=json.load(open('kids_ar.json'));print(' '.join(x['id'] for x in d[:6]))"); do curl -sL $B/kids/ar/$id.json -o k_$id.json -w "kid $id %{http_code}\n" >> codes.txt; done
           ls -la
       - name: Publish
         run: |
