@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -78,7 +79,7 @@ fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
     val sp = remember { ctx.getSharedPreferences("islamic_launcher", android.content.Context.MODE_PRIVATE) }
     var tab by remember { mutableIntStateOf(sp.getInt(prefKey, 0).coerceIn(0, tabs.size - 1)) }
     var src by remember { mutableIntStateOf(0) }
-    var items by remember { mutableStateOf<List<FeedItem>>(emptyList()) }
+    var feedItems by remember { mutableStateOf<List<FeedItem>>(emptyList()) }
     var ov by remember { mutableStateOf<List<OvImg>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf(false) }
@@ -99,11 +100,11 @@ fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
     val cur = tabs[tab]
     val s0 = cur.srcs.getOrNull(src)
     LaunchedEffect(tab, src) {
-        items = emptyList(); ov = emptyList(); error = false; filter = -1
+        feedItems = emptyList(); ov = emptyList(); error = false; filter = -1
         val sc = s0 ?: return@LaunchedEffect
         if (sc.kind == "feed") {
             loading = true
-            try { items = withContext(Dispatchers.IO) { Feeds.fetch(sc.url) }; if (items.isEmpty()) error = true } catch (t: Throwable) { error = true }
+            try { feedItems = withContext(Dispatchers.IO) { Feeds.fetch(sc.url) }; if (feedItems.isEmpty()) error = true } catch (t: Throwable) { error = true }
             loading = false
         } else if (sc.kind == "ov") {
             loading = true
@@ -156,17 +157,17 @@ fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
                         error -> T(s("hub_error"), 28, Color(0xFFFFB4A9), align = TextAlign.Center, modifier = Modifier.align(Alignment.Center))
                         s0.kind == "feed" -> {
                             val kids = prefKey == "kids_tab"
-                            val shown = if (filter >= 0) items.filter { KID_FILTERS[filter].second.containsMatchIn(it.title) } else items
+                            val shown = if (filter >= 0) feedItems.filter { KID_FILTERS[filter].second.containsMatchIn(it.title) } else feedItems
                             Column(Modifier.fillMaxSize()) {
                                 if (kids) {
-                                    val avail = KID_FILTERS.mapIndexedNotNull { i, f -> if (items.any { f.second.containsMatchIn(it.title) }) i else null }
+                                    val avail = KID_FILTERS.mapIndexedNotNull { i, f -> if (feedItems.any { f.second.containsMatchIn(it.title) }) i else null }
                                     if (avail.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.u), modifier = Modifier.padding(bottom = 8.u)) {
                                         item { FocusBox(Modifier.height(54.u), shape = RoundedCornerShape(27.u), bg = if (filter < 0) Color(0xFFB8860B) else Color(0x99081A3C), onClick = { filter = -1 }) { Box(Modifier.padding(horizontal = 20.u).height(54.u), contentAlignment = Alignment.Center) { T(s("hub_all"), 22, C.White) } } }
                                         items(avail) { i -> FocusBox(Modifier.height(54.u), shape = RoundedCornerShape(27.u), bg = if (filter == i) Color(0xFFB8860B) else Color(0x99081A3C), onClick = { filter = i }) { Box(Modifier.padding(horizontal = 20.u).height(54.u), contentAlignment = Alignment.Center) { T(KID_FILTERS[i].first, 24, C.White) } } }
                                     }
                                 }
                                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.u)) {
-                                    items(shown) { it ->
+                                    items(shown) { it: FeedItem ->
                                         FocusBox(Modifier.fillMaxWidth().height(120.u), shape = RoundedCornerShape(16.u), focusScale = 1.01f, onClick = {
                                             e.ytChannel = if (it.link.contains("youtu.be")) Channel(it.title, it.link, it.img, "y") else Channel(it.title, "web:" + it.link, it.img, "w")
                                         }) {
@@ -186,7 +187,7 @@ fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
                         s0.kind == "ov" -> Column(Modifier.fillMaxSize()) {
                             T(s("hub_ov_note"), 18, Color(0xAAFFFFFF))
                             LazyVerticalGrid(GridCells.Fixed(4), Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.u), verticalArrangement = Arrangement.spacedBy(10.u)) {
-                                itemsIndexed(ov) { i, im ->
+                                gridItemsIndexed(ov) { i, im ->
                                     FocusBox(Modifier.height(240.u), shape = RoundedCornerShape(14.u), onClick = { viewer = i; zoom = false }) {
                                         Box(Modifier.fillMaxSize().background(Color.White)) { RemoteImage(im.thumb, Modifier.fillMaxSize().padding(4.u), ContentScale.Fit) }
                                     }
@@ -280,7 +281,7 @@ private fun MemoryGame() {
         }
         Spacer(Modifier.height(8.u))
         LazyVerticalGrid(GridCells.Fixed(4), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(10.u), verticalArrangement = Arrangement.spacedBy(10.u)) {
-            itemsIndexed(deck) { i, sym ->
+            gridItemsIndexed(deck) { i, sym ->
                 val shown = i in open || i in done
                 FocusBox(Modifier.height(140.u), shape = RoundedCornerShape(16.u), bg = if (i in done) Color(0xCC1B5E3B) else Color(0x99143F66), onClick = { if (!shown && open.size < 2) open.add(i) }) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T(if (shown) sym else "❓", 64) }
