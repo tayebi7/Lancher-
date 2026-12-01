@@ -23,6 +23,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.platform.LocalContext
@@ -60,7 +62,7 @@ fun AppBackground(
     dim: Int = 0
 ) {
     val ctx = LocalContext.current
-    val scale = when (mode) { 1 -> ContentScale.Fit; 2 -> ContentScale.FillBounds; else -> ContentScale.Crop }
+    val scale = when (mode) { 1 -> ContentScale.Fit; else -> ContentScale.Crop }
     val assetBmp by androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, kind, asset) {
         value = if (kind == 12 && asset.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { loadAssetBitmap(ctx, asset) } else null
     }
@@ -70,6 +72,8 @@ fun AppBackground(
     }
     Box(Modifier.fillMaxSize().background(Color(0xFF040A20))) {
         if (kind == 8 && custom != null) {
+            // نسخة مموهة تملأ الشاشة خلف الصورة عند وضع "ملاءمة" بدل الأشرطة السوداء
+            if (mode == 1) Image(custom, null, Modifier.fillMaxSize().blur(40.dp), contentScale = ContentScale.Crop)
             Image(custom, null, Modifier.fillMaxSize(), contentScale = scale)
         } else if (kind == 12) {
             assetBmp?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = scale) }

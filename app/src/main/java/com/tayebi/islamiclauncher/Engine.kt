@@ -216,7 +216,17 @@ class Engine(val app: Application) {
         android.graphics.BitmapFactory.decodeFile(f.path, o)
         var sample = 1
         while (o.outWidth / (sample * 2) >= 1920) sample *= 2
-        val bmp = android.graphics.BitmapFactory.decodeFile(f.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+        var bmp = android.graphics.BitmapFactory.decodeFile(f.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+        // تصحيح الاتجاه حسب EXIF (سبب الصور المقلوبة/المشوهة) 
+        val deg = try {
+            when (androidx.exifinterface.media.ExifInterface(f.path).getAttributeInt(androidx.exifinterface.media.ExifInterface.TAG_ORIENTATION, 1)) {
+                androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                androidx.exifinterface.media.ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } catch (t: Throwable) { 0f }
+        if (bmp != null && deg != 0f) bmp = android.graphics.Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, android.graphics.Matrix().apply { postRotate(deg) }, true)
         bmp?.asImageBitmap()
     } catch (ex: Throwable) {
         null

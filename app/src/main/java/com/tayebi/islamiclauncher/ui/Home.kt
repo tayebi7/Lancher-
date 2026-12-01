@@ -368,7 +368,7 @@ fun AppsRow(e: Engine, firstFocus: FocusRequester) {
 fun FeatureCard(title: String, sub: String, icon: String, brush: Brush, modifier: Modifier, extra: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     FocusBox(modifier, shape = RoundedCornerShape(26.u), onClick = onClick) {
         Box(Modifier.fillMaxSize().background(brush))
-        Row(Modifier.fillMaxSize().padding(horizontal = 30.u, vertical = 16.u), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 30.u, vertical = 6.u), verticalAlignment = Alignment.CenterVertically) {
             T(icon, 64)
             Spacer(Modifier.width(22.u))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
