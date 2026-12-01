@@ -86,29 +86,56 @@ fun Button(label: String, modifier: Modifier = Modifier, requester: FocusRequest
 
 @Composable
 fun TextInput(value: String, onValue: (String) -> Unit, hint: String, modifier: Modifier = Modifier, requester: FocusRequester? = null, onSearch: () -> Unit = {}) {
-    var focused by remember { mutableStateOf(false) }
-    val base = Modifier.fillMaxWidth().height(76.u)
-        .clip(RoundedCornerShape(18.u))
-        .background(Color(0x66000000))
-        .border(if (focused) 3.u else 1.u, if (focused) C.Gold else C.Gold.copy(alpha = 0.3f), RoundedCornerShape(18.u))
-    var m = modifier.then(base)
+    var open by remember { mutableStateOf(false) }
+    var m = modifier.fillMaxWidth().height(76.u)
     if (requester != null) m = m.then(Modifier.focusRequesterCompat(requester))
-    BasicTextField(
-        value = value,
-        onValueChange = onValue,
-        singleLine = true,
-        textStyle = TextStyle(color = C.White, fontSize = 30.fs),
-        cursorBrush = SolidColor(C.Gold),
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        modifier = m.onFocusChanged { focused = it.isFocused },
-        decorationBox = { inner ->
-            Box(Modifier.padding(horizontal = 24.u), contentAlignment = Alignment.CenterStart) {
-                if (value.isEmpty()) T(hint, 28, C.Muted)
-                inner()
+    FocusBox(m, shape = RoundedCornerShape(18.u), focusScale = 1f, onClick = { open = true }) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 24.u), verticalAlignment = Alignment.CenterVertically) {
+            T(if (value.isEmpty()) hint else value, 30, if (value.isEmpty()) C.Muted else C.White, Modifier.weight(1f), maxLines = 1)
+            T("⌨", 34, C.Gold)
+        }
+    }
+    if (open) OnScreenKeyboard(value, onValue, hint, onDone = { open = false; onSearch() }, onDismiss = { open = false })
+}
+
+private val KB_AR = listOf("1234567890", "ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرىةوزظذ")
+private val KB_EN = listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm-'")
+private val KB_FR = listOf("1234567890", "azertyuiop", "qsdfghjklm", "wxcvbnéèàç")
+
+/** لوحة مفاتيح داخلية (عربي/فرنسي/إنجليزي) تعمل بالريموت وتتجاوز لوحة النظام التي قد لا تحوي العربية. */
+@Composable
+fun OnScreenKeyboard(value: String, onValue: (String) -> Unit, hint: String, onDone: () -> Unit, onDismiss: () -> Unit) {
+    val lang = LocalLang.current
+    var layout by remember { mutableStateOf(if (lang == "fr") "fr" else if (lang == "en") "en" else "ar") }
+    var text by remember { mutableStateOf(value) }
+    val first = remember { FocusRequester() }
+    fun set(t: String) { text = t; onValue(t) }
+    val rows = when (layout) { "fr" -> KB_FR; "en" -> KB_EN; else -> KB_AR }
+    DialogShell(hint, onDone, width = 1500) {
+        Box(Modifier.fillMaxWidth().height(80.u).background(Color(0x66000000), RoundedCornerShape(16.u)).border(2.u, C.Gold, RoundedCornerShape(16.u)).padding(horizontal = 24.u), contentAlignment = Alignment.CenterStart) {
+            T(if (text.isEmpty()) hint else text + "▏", 34, if (text.isEmpty()) C.Muted else C.White, maxLines = 1)
+        }
+        Spacer(Modifier.height(12.u))
+        rows.forEachIndexed { ri, row ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.u), horizontalArrangement = Arrangement.spacedBy(8.u, Alignment.CenterHorizontally)) {
+                row.forEachIndexed { ci, ch ->
+                    FocusBox(Modifier.width(100.u).height(78.u).let { if (ri == 0 && ci == 0) it.focusRequesterCompat(first) else it }, shape = RoundedCornerShape(14.u), onClick = { set(text + ch) }) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T(ch.toString(), 36, C.White, FontWeight.Bold) }
+                    }
+                }
+                if (ri == 3) FocusBox(Modifier.width(100.u).height(78.u), shape = RoundedCornerShape(14.u), onClick = { set(text.dropLast(1)) }) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("⌫", 36, C.Gold) }
+                }
             }
         }
-    )
+        Row(Modifier.fillMaxWidth().padding(top = 6.u), horizontalArrangement = Arrangement.spacedBy(10.u)) {
+            Button(when (layout) { "ar" -> "FR"; "fr" -> "EN"; else -> "عربي" }, Modifier.width(170.u)) { layout = when (layout) { "ar" -> "fr"; "fr" -> "en"; else -> "ar" } }
+            Button("␣", Modifier.weight(1f)) { set(text + " ") }
+            Button("🗑", Modifier.width(150.u)) { set("") }
+            Button("✓", Modifier.width(220.u)) { onDone() }
+        }
+    }
+    LaunchedEffect(Unit) { delay(150); runCatching { first.requestFocus() } }
 }
 
 internal fun Modifier.focusRequesterCompat(r: FocusRequester): Modifier = this.then(focusRequester(r))
