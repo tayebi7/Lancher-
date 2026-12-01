@@ -32,6 +32,8 @@ import androidx.compose.ui.text.style.TextAlign
 import com.tayebi.islamiclauncher.Engine
 import com.tayebi.islamiclauncher.Screen
 import com.tayebi.islamiclauncher.data.Http
+import com.tayebi.islamiclauncher.i18n.weatherEmoji
+import com.tayebi.islamiclauncher.i18n.weatherText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
