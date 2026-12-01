@@ -134,6 +134,23 @@ class ScoresState(private val e: Engine) {
     private val known = HashSet<String>()
     private var lastPollMs = 0L
 
+    init {
+        // آخر بيانات محفوظة: تظهر فوراً حتى دون إنترنت
+        com.tayebi.islamiclauncher.data.ScoresCache.load(e.app)?.let { matches = it.first; updatedMs = it.second }
+    }
+
+    /** تحديث خفيف لمباريات اليوم (للودجت في الشاشة الرئيسية). */
+    fun refreshToday() {
+        if (!e.online || loading) return
+        e.scope.launch {
+            val r = fetchLeagues(listOf(null))
+            if (r.isEmpty()) return@launch
+            matches = (r + matches).distinctBy { it.id }
+            updatedMs = System.currentTimeMillis()
+            com.tayebi.islamiclauncher.data.ScoresCache.save(e.app, matches)
+        }
+    }
+
     fun leagues(): List<String> = e.s.scoreLeagues.value.split(",").filter { it.isNotBlank() }
     fun favTeams(): Set<String> = e.s.scoreTeams.value.split("\n").filter { it.isNotBlank() }.toSet()
 
@@ -149,7 +166,7 @@ class ScoresState(private val e: Engine) {
         loading = true; failed = false
         e.scope.launch {
             val r = fetchLeagues(listOf(day(-1), null, day(1), day(2)))
-            if (r.isEmpty() && matches.isEmpty()) failed = true else { matches = r; updatedMs = System.currentTimeMillis(); detect(r, silent = true) }
+            if (r.isEmpty() && matches.isEmpty()) failed = true else if (r.isNotEmpty()) { matches = r; updatedMs = System.currentTimeMillis(); detect(r, silent = true); com.tayebi.islamiclauncher.data.ScoresCache.save(e.app, r) } else failed = true
             loading = false
         }
     }

@@ -81,7 +81,7 @@ fun Sidebar(e: Engine) {
         SideItem(Screen.Cameras, "📷", "cameras"),
         SideItem(Screen.Alarm, "⏰", "alarm"),
         SideItem(Screen.News, "📰", "news"),
-        SideItem(null, "⚽", "scores365") { e.open365() },
+        SideItem(Screen.Scores, "⚽", "scores365"),
         SideItem(Screen.Favorites, "⭐", "favorites"),
         SideItem(Screen.Settings, "⚙️", "settings"),
         SideItem(Screen.About, "ℹ️", "about")

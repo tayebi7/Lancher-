@@ -568,14 +568,6 @@ class Engine(val app: Application) {
     }
 
     /** يفتح تطبيق 365Scores إن كان مثبتاً، وإلا يفتح موقعه في المتصفح. */
-    fun open365() {
-        val i = app.packageManager.getLeanbackLaunchIntentForPackage("com.scores365") ?: app.packageManager.getLaunchIntentForPackage("com.scores365")
-        try {
-            if (i != null) { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); app.startActivity(i); return }
-            toast(t("scores365_missing"))
-            app.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.365scores.com/ar")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (ex: Exception) { toast(t("scores365_missing")) }
-    }
 
     /** SmartTube: الإصدار المستقر ثم التجريبي. */
     fun openSmartTube() {

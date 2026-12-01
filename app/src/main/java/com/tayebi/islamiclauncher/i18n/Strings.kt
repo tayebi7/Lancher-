@@ -130,7 +130,7 @@ private val S: Map<String, Array<String>> = mapOf(
     "rss_hint" to L("https://example.com/feed.xml", "https://example.com/feed.xml", "https://example.com/feed.xml"),
     "rss_invalid" to L("رابط RSS غير صالح", "Flux RSS invalide", "Invalid RSS link"),
     "score" to L("النتيجة", "Score", "Score"),
-    "scores365" to L("365Scores", "365Scores", "365Scores"),
+    "scores365" to L("SPORTS HUB", "SPORTS HUB", "SPORTS HUB"),
     "scores365_missing" to L("تطبيق 365Scores غير مثبت، سيُفتح الموقع", "365Scores n'est pas installé, ouverture du site", "365Scores is not installed, opening the website"),
     "search" to L("بحث", "Rechercher", "Search"),
     "search_podcast" to L("ابحث عن بودكاست", "Chercher un podcast", "Search podcasts"),

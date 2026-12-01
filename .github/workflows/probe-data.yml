@@ -9,20 +9,10 @@ jobs:
       - name: Fetch sources
         run: |
           mkdir out; cd out
-          curl -sL "https://datasets-server.huggingface.co/rows?dataset=moazeldegwy/Arabic-Nutrition-QA&config=default&split=train&offset=0&length=60" -o nutrition.json || true
-          curl -sL "https://datasets-server.huggingface.co/rows?dataset=HeshamHaroon/arabic-quotes&config=default&split=train&offset=0&length=100" -o quotes.json || true
-          curl -sL "https://datasets-server.huggingface.co/splits?dataset=HeshamHaroon/arabic-quotes" -o quotes_splits.json || true
-          curl -sL "https://datasets-server.huggingface.co/first-rows?dataset=HeshamHaroon/arabic-quotes&config=default&split=train" -o quotes_first.json || true
-          curl -sL "https://fifi.cooking/data/" -o fifi_index.html -w "%{http_code}\n" > fifi_code.txt || true
-          curl -sL "https://api.github.com/repos/amado2k5/fifirecipes-android/git/trees/HEAD?recursive=1" -o fifi_tree.json || true
-          curl -sL "https://raw.githubusercontent.com/amado2k5/fifirecipes-android/HEAD/README.md" -o fifi_readme.md || true
-          curl -sL "https://www.youtube.com/channel/UC2TJu-b6OCHIxW-TvoF5NSQ/live" -o al24.html || true
-          curl -sL "https://www.youtube.com/results?search_query=Almagharibia+TV+live" -H "Accept-Language: en" -o magh.html || true
-          curl -sL "https://www.youtube.com/watch?v=Btl1DHYwLf0" -H "Accept-Language: en" -o dz1.html || true
-          grep -o '"isLiveContent":[a-z]*' dz1.html | head -2 > dz1_live.txt; grep -o '<title>[^<]*' dz1.html >> dz1_live.txt; grep -o '"channelId":"[^"]*' dz1.html | head -2 >> dz1_live.txt
-          grep -o '"channelId":"[^"]*","title":{"simpleText":"[^"]*' magh.html | head -10 > magh_ids.txt || true
-          grep -o 'canonical" href="[^"]*' al24.html | head -2 > al24_live.txt; grep -o '"videoId":"[^"]*","isLive' al24.html | head -2 >> al24_live.txt; grep -o '"isLiveNow":[a-z]*' al24.html | head -2 >> al24_live.txt
-          rm -f dz1.html al24.html magh.html fifi_index.html
+          for u in manifest.json index.json recipes.json; do curl -sL "https://fifi.cooking/data/$u" -o "fifi_$u" -w "$u %{http_code}\n" >> codes.txt; done
+          curl -sL "https://raw.githubusercontent.com/amado2k5/fifirecipes/HEAD/docs/tv-api.md" -o tv-api.md -w "tvapi %{http_code}\n" >> codes.txt
+          curl -sL "https://api.github.com/repos/amado2k5/fifirecipes-android/contents/app/src/main/java/cooking/fifi/android/data" -o fifi_data_dir.json
+          curl -sL "https://raw.githubusercontent.com/amado2k5/fifirecipes-android/HEAD/app/src/main/java/cooking/fifi/android/data/ApiClient.kt" -o ApiClient.kt
           ls -la
       - name: Publish
         run: |

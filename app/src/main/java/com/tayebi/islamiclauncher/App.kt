@@ -11,6 +11,7 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        try { ScoresWorker.schedule(this) } catch (_: Throwable) { }
         Thread.setDefaultUncaughtExceptionHandler { _, e ->
             try {
                 CrashActivity.start(this, android.util.Log.getStackTraceString(e))
