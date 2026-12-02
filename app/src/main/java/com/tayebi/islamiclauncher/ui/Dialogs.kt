@@ -90,9 +90,9 @@ fun Button(label: String, modifier: Modifier = Modifier, requester: FocusRequest
 fun TextInput(value: String, onValue: (String) -> Unit, hint: String, modifier: Modifier = Modifier, requester: FocusRequester? = null, onSearch: () -> Unit = {}) {
     var open by remember { mutableStateOf(false) }      // لوحة التطبيق (عربي/رموز)
     var editing by remember { mutableStateOf(false) }   // لوحة النظام الأصلية
-    var m = Modifier.weight(1f).height(76.u)
-    if (requester != null) m = m.then(Modifier.focusRequesterCompat(requester))
     Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.u), verticalAlignment = Alignment.CenterVertically) {
+        var m = Modifier.weight(1f).height(76.u)
+        if (requester != null) m = m.then(Modifier.focusRequesterCompat(requester))
         FocusBox(m, shape = RoundedCornerShape(18.u), focusScale = 1f, onClick = { editing = true }) {
             Row(Modifier.fillMaxSize().padding(horizontal = 24.u), verticalAlignment = Alignment.CenterVertically) {
                 if (editing) {
