@@ -84,7 +84,7 @@ class TvKeyboardService : InputMethodService() {
 
         override fun onMeasure(w: Int, h: Int) {
             val d = resources.displayMetrics
-            setMeasuredDimension(MeasureSpec.getSize(w), (d.heightPixels * 0.42f).toInt())
+            setMeasuredDimension(MeasureSpec.getSize(w), (d.heightPixels * 0.30f).toInt())
         }
 
         private fun cell(row: Int, col: Int): RectF {
@@ -92,8 +92,8 @@ class TvKeyboardService : InputMethodService() {
             val gap = height * 0.012f
             val rh = (height - gap * (rowsN + 1)) / rowsN
             val maxN = 12
-            val kw = (width * 0.8f) / maxN
-            val total = if (row == rows.size) width * 0.8f else kw * n
+            val kw = (width * 0.55f) / maxN
+            val total = if (row == rows.size) width * 0.55f else kw * n
             val x0 = (width - total) / 2f
             val cw = if (row == rows.size) total / n else kw
             val top = gap + row * (rh + gap)

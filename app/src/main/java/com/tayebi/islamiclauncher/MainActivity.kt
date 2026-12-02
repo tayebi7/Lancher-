@@ -78,6 +78,17 @@ class MainActivity : ComponentActivity() {
             e.stopAdhan()
             return true
         }
+        if (::engine.isInitialized && engine.up.active && event.action == android.view.KeyEvent.ACTION_DOWN) {
+            val u = engine.up
+            when (event.keyCode) {
+                android.view.KeyEvent.KEYCODE_MEDIA_STOP -> { u.stop(); return true }
+                android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, android.view.KeyEvent.KEYCODE_MEDIA_PLAY, android.view.KeyEvent.KEYCODE_MEDIA_PAUSE -> { u.toggle(); return true }
+                android.view.KeyEvent.KEYCODE_MEDIA_NEXT -> { u.next(); return true }
+                android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS -> { u.prev(); return true }
+                android.view.KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { u.seekBy(30_000); return true }
+                android.view.KeyEvent.KEYCODE_MEDIA_REWIND -> { u.seekBy(-30_000); return true }
+            }
+        }
         // أزرار الريموت للوسائط: إيقاف/تشغيل الصوت (بودكاست/راديو/قرآن) من أي شاشة
         if (::engine.isInitialized && event.action == android.view.KeyEvent.ACTION_DOWN && engine.ytChannel == null) {
             when (event.keyCode) {

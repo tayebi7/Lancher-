@@ -299,9 +299,11 @@ class Engine(val app: Application) {
     }
 
     var backHook: (() -> Boolean)? = null
+    val up = UPlayer(this)
 
     fun back() {
         when {
+            up.visible -> up.back()
             backHook?.invoke() == true -> {}
             screen == Screen.Iptv && iptv.onBack() -> {}
             screen == Screen.Library && sh.back() -> {}
