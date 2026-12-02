@@ -36,6 +36,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
@@ -87,13 +88,31 @@ fun Button(label: String, modifier: Modifier = Modifier, requester: FocusRequest
 
 @Composable
 fun TextInput(value: String, onValue: (String) -> Unit, hint: String, modifier: Modifier = Modifier, requester: FocusRequester? = null, onSearch: () -> Unit = {}) {
-    var open by remember { mutableStateOf(false) }
-    var m = modifier.fillMaxWidth().height(76.u)
+    var open by remember { mutableStateOf(false) }      // لوحة التطبيق (عربي/رموز)
+    var editing by remember { mutableStateOf(false) }   // لوحة النظام الأصلية
+    var m = Modifier.weight(1f).height(76.u)
     if (requester != null) m = m.then(Modifier.focusRequesterCompat(requester))
-    FocusBox(m, shape = RoundedCornerShape(18.u), focusScale = 1f, onClick = { open = true }) {
-        Row(Modifier.fillMaxSize().padding(horizontal = 24.u), verticalAlignment = Alignment.CenterVertically) {
-            T(if (value.isEmpty()) hint else value, 30, if (value.isEmpty()) C.Muted else C.White, modifier = Modifier.weight(1f), maxLines = 1)
-            T("⌨", 34, C.Gold)
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.u), verticalAlignment = Alignment.CenterVertically) {
+        FocusBox(m, shape = RoundedCornerShape(18.u), focusScale = 1f, onClick = { editing = true }) {
+            Row(Modifier.fillMaxSize().padding(horizontal = 24.u), verticalAlignment = Alignment.CenterVertically) {
+                if (editing) {
+                    val fr = remember { FocusRequester() }
+                    val kb = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+                    LaunchedEffect(Unit) { delay(100); runCatching { fr.requestFocus() }; kb?.show() }
+                    BasicTextField(
+                        value, onValue, singleLine = true,
+                        textStyle = androidx.compose.ui.text.TextStyle(color = C.White, fontSize = 30.u.value.sp),
+                        cursorBrush = SolidColor(C.Gold),
+                        keyboardOptions = KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = { editing = false; kb?.hide(); onSearch() }),
+                        modifier = Modifier.weight(1f).focusRequester(fr).onFocusChanged { st -> if (!st.isFocused && editing) editing = false }
+                    )
+                } else T(if (value.isEmpty()) hint else value, 30, if (value.isEmpty()) C.Muted else C.White, modifier = Modifier.weight(1f), maxLines = 1)
+                T("⌨", 34, C.Gold)
+            }
+        }
+        FocusBox(Modifier.width(150.u).height(76.u), shape = RoundedCornerShape(18.u), focusScale = 1f, onClick = { open = true }) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("ع # ⌨", 26, C.GoldSoft, FontWeight.Bold, maxLines = 1) }
         }
     }
     if (open) OnScreenKeyboard(value, onValue, hint, onDone = { open = false; onSearch() }, onDismiss = { open = false })
@@ -101,6 +120,7 @@ fun TextInput(value: String, onValue: (String) -> Unit, hint: String, modifier: 
 
 private val KB_AR = listOf("1234567890", "ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرىةوزظذ")
 private val KB_EN = listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm-'")
+private val KB_SYM = listOf("1234567890", "!@#$%^&*()", "-_=+[]{}/\\", "~<>;:'\"€£،؟.")
 private val KB_FR = listOf("1234567890", "azertyuiop", "qsdfghjklm", "wxcvbnéèàç")
 
 /** لوحة مفاتيح داخلية (عربي/فرنسي/إنجليزي) تعمل بالريموت وتتجاوز لوحة النظام التي قد لا تحوي العربية. */
@@ -111,7 +131,8 @@ fun OnScreenKeyboard(value: String, onValue: (String) -> Unit, hint: String, onD
     var text by remember { mutableStateOf(value) }
     val first = remember { FocusRequester() }
     fun set(t: String) { text = t; onValue(t) }
-    val rows = when (layout) { "fr" -> KB_FR; "en" -> KB_EN; else -> KB_AR }
+    var sym by remember { mutableStateOf(false) }
+    val rows = if (sym) KB_SYM else when (layout) { "fr" -> KB_FR; "en" -> KB_EN; else -> KB_AR }
     DialogShell(hint, onDone, width = 1500) {
         Box(Modifier.fillMaxWidth().height(80.u).background(Color(0x66000000), RoundedCornerShape(16.u)).border(2.u, C.Gold, RoundedCornerShape(16.u)).padding(horizontal = 24.u), contentAlignment = Alignment.CenterStart) {
             T(if (text.isEmpty()) hint else text + "▏", 34, if (text.isEmpty()) C.Muted else C.White, maxLines = 1)
@@ -131,6 +152,7 @@ fun OnScreenKeyboard(value: String, onValue: (String) -> Unit, hint: String, onD
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.u), horizontalArrangement = Arrangement.spacedBy(10.u)) {
             Button(when (layout) { "ar" -> "FR"; "fr" -> "EN"; else -> "عربي" }, Modifier.width(170.u)) { layout = when (layout) { "ar" -> "fr"; "fr" -> "en"; else -> "ar" } }
+            Button(if (sym) "ABC" else "#+=", Modifier.width(150.u)) { sym = !sym }
             Button("␣", Modifier.weight(1f)) { set(text + " ") }
             Button("🗑", Modifier.width(150.u)) { set("") }
             Button("✓", Modifier.width(220.u)) { onDone() }
