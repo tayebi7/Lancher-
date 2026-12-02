@@ -44,7 +44,7 @@ import org.json.JSONArray
 fun WeatherBar(e: Engine, modifier: Modifier) {
     val lang = LocalLang.current
     val w = e.weather
-    FocusBox(modifier, shape = RoundedCornerShape(28.u), bg = Color(0xF00A2350), focusBg = Color(0xFF123B7A), focusScale = 1.02f, onClick = { e.go(Screen.Weather) }) {
+    FocusBox(modifier.border(1.u, Color(0x55FFFFFF), RoundedCornerShape(28.u)), shape = RoundedCornerShape(28.u), bg = Color(0x1AFFFFFF), focusBg = Color(0x40FFFFFF), focusScale = 1.02f, onClick = { e.go(Screen.Weather) }) {
         if (w == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 T(if (e.weatherFailed) s("weather_none") else s("loading"), 28, C.GoldSoft, align = TextAlign.Center)

@@ -430,7 +430,7 @@ fun HomeScreen(e: Engine) {
         TopBar(e)
         Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
             Column(Modifier.weight(0.30f).fillMaxHeight()) {
-                WeatherCard(e, Modifier.fillMaxWidth().height(130.u), compact = true)
+                WeatherBar(e, Modifier.fillMaxWidth().height(150.u))
             }
             Column(Modifier.weight(0.40f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.u), horizontalAlignment = Alignment.CenterHorizontally) {
                 QuoteLine(e, Modifier.fillMaxWidth().height(230.u), big = true)
