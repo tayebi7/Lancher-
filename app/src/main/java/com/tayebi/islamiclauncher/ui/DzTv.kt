@@ -22,7 +22,7 @@ import com.tayebi.islamiclauncher.PlayItem
 import androidx.compose.runtime.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -64,8 +64,7 @@ fun DzTvScreen(e: Engine) {
         Spacer(Modifier.height(10.u))
         if (loading && items.isEmpty()) T(s("loading"), 28, C.GoldSoft)
         LazyVerticalGrid(GridCells.Fixed(4), Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.u), verticalArrangement = Arrangement.spacedBy(16.u)) {
-            gridItems(items.size) { i ->
-                val it0 = items[i]
+            gridItemsIndexed(items) { i, it0 ->
                 FocusBox(Modifier.height(190.u), shape = RoundedCornerShape(24.u), onClick = { e.up.open(items, i) }) {
                     Column(Modifier.fillMaxSize().padding(14.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         if (it0.thumb.isNotBlank()) RemoteImage(it0.thumb, Modifier.size(80.u)) else T("📺", 60)
@@ -75,8 +74,7 @@ fun DzTvScreen(e: Engine) {
                     }
                 }
             }
-            gridItems(DZ_CHANNELS.size) { i ->
-                val ch = DZ_CHANNELS[i]
+            gridItemsIndexed(DZ_CHANNELS) { _, ch ->
                 FocusBox(Modifier.height(190.u), shape = RoundedCornerShape(24.u), onClick = { e.ytChannel = ch }) {
                     Column(Modifier.fillMaxSize().padding(14.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         T("📺", 60)
