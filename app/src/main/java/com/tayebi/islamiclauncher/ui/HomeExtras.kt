@@ -178,26 +178,3 @@ fun LiveMatchesWidget(e: Engine, modifier: Modifier) {
     }
 }
 
-// ───────────── بطاقة الطقس الطولية (مكان المكتبة سابقاً) ─────────────
-@Composable
-fun WeatherCard(e: Engine, modifier: Modifier) {
-    val lang = LocalLang.current
-    val w = e.weather
-    FocusBox(modifier, shape = RoundedCornerShape(26.u), bg = Color(0xF00A2350), focusBg = Color(0xFF123B7A), focusScale = 1.02f, onClick = { e.go(Screen.Weather) }) {
-        if (w == null) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T(if (e.weatherFailed) s("weather_none") else s("loading"), 28, C.GoldSoft, align = TextAlign.Center) }
-        } else {
-            Column(Modifier.fillMaxSize().padding(16.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                T(e.weatherPlace().name + " ▾", 30, C.White, FontWeight.Bold, maxLines = 1)
-                Spacer(Modifier.height(6.u))
-                T(weatherEmoji(w.code, w.isDay), 110)
-                T("${Math.round(w.temp)}°", 110, C.White, FontWeight.Bold)
-                T(weatherText(w.code, lang), 30, C.GoldSoft, maxLines = 1)
-                Spacer(Modifier.height(10.u))
-                T("↑${Math.round(w.hi)}°  ↓${Math.round(w.lo)}°", 28, C.White)
-                T("💧 ${w.humidity}%   💨 ${Math.round(w.wind)}", 26, C.White)
-                if (e.weatherFailed || !e.online) StaleLine(w.updated)
-            }
-        }
-    }
-}
