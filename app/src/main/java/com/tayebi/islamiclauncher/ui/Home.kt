@@ -368,12 +368,12 @@ fun AppsRow(e: Engine, firstFocus: FocusRequester) {
 }
 
 @Composable
-fun FeatureCard(title: String, sub: String, icon: String, brush: Brush, modifier: Modifier, extra: (@Composable () -> Unit)? = null, font: androidx.compose.ui.text.font.FontFamily? = null, titleSize: Int = 34, onClick: () -> Unit) {
+fun FeatureCard(title: String, sub: String, icon: String, brush: Brush, modifier: Modifier, extra: (@Composable () -> Unit)? = null, font: androidx.compose.ui.text.font.FontFamily? = null, titleSize: Int = 28, onClick: () -> Unit) {
     FocusBox(modifier, shape = RoundedCornerShape(26.u), onClick = onClick) {
         Box(Modifier.fillMaxSize().background(brush))
-        Row(Modifier.fillMaxSize().padding(horizontal = 30.u, vertical = 6.u), verticalAlignment = Alignment.CenterVertically) {
-            T(icon, 64)
-            Spacer(Modifier.width(22.u))
+        Row(Modifier.fillMaxSize().padding(horizontal = 16.u, vertical = 6.u), verticalAlignment = Alignment.CenterVertically) {
+            T(icon, 52)
+            Spacer(Modifier.width(12.u))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                 T(title, titleSize, C.White, FontWeight.Bold, maxLines = 1, font = font)
                 if (extra != null) extra() else if (sub.isNotEmpty()) { Spacer(Modifier.height(6.u)); T(sub, 20, C.GoldSoft, maxLines = 1) }
@@ -391,7 +391,7 @@ fun BottomCards(e: Engine) {
         FeatureCard(s("quran"), "", "📖", quranBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Quran) }
         FeatureCard(s("hadith"), "", "📜", hadithBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Hadith) }
         FeatureCard(s("languages"), "", "🌍", langBrush, Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Languages) }
-        FeatureCard(s("library_shamela"), "", "📚", Brush.horizontalGradient(listOf(Color(0xE60B4F3A), Color(0xE6071A3E))), Modifier.weight(1.2f).fillMaxHeight(), font = Fonts.Thuluth, titleSize = 40) { e.go(Screen.Library) }
+        FeatureCard(s("library_shamela"), "", "📚", Brush.horizontalGradient(listOf(Color(0xE60B4F3A), Color(0xE6071A3E))), Modifier.weight(1.2f).fillMaxHeight(), font = Fonts.Thuluth, titleSize = 36) { e.go(Screen.Library) }
         FeatureCard(s("kids"), "", "🧸", Brush.horizontalGradient(listOf(Color(0xE6C2410C), Color(0xE67A1FA0))), Modifier.weight(1f).fillMaxHeight()) { e.go(Screen.Kids) }
     }
 }
