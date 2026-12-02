@@ -110,6 +110,7 @@ private val S: Map<String, Array<String>> = mapOf(
     "languages" to L("تعلم اللغات", "Apprendre les langues", "Learn languages"),
     "languages_short" to L("إنجليزية، فرنسية، ألمانية، إسبانية", "Anglais, français, allemand, espagnol", "English, French, German, Spanish"),
     "languages_sub" to L("عبارات ونطق واختبارات", "Phrases, prononciation, quiz", "Phrases, pronunciation, quizzes"),
+    "library_shamela" to L("المكتبة الشاملة", "Bibliothèque Shamela", "Al-Maktaba Al-Shamela"),
     "library" to L("المكتبة الإسلامية", "Bibliothèque islamique", "Islamic Library"),
     "lib_sacred" to L("القرآن والتفسير والأذكار", "Coran, tafsir et adhkar", "Quran, tafsir & adhkar"),
     "lib_hadith_books" to L("كتب الحديث", "Livres de hadith", "Hadith books"),

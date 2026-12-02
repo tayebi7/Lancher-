@@ -114,7 +114,7 @@ object Motivation {
 
 /** تتغير كل 30 ثانية بتلاشٍ 300ms؛ تتوقف تلقائياً عند مغادرة الرئيسية (خروج المركب من الشاشة). */
 @Composable
-fun QuoteLine(e: Engine, modifier: Modifier) {
+fun QuoteLine(e: Engine, modifier: Modifier, big: Boolean = false) {
     val ctx = LocalContext.current
     val local = remember { Motivation.local(ctx) }
     var pool by remember { mutableStateOf(local) }
@@ -136,7 +136,7 @@ fun QuoteLine(e: Engine, modifier: Modifier) {
     }
     val text = pool.getOrNull(idx % pool.size.coerceAtLeast(1)) ?: Motivation.FALLBACK[0]
     Box(modifier.background(Color(0x990A2350), RoundedCornerShape(22.u)).border(1.u, C.Gold.copy(alpha = 0.4f), RoundedCornerShape(22.u)).padding(horizontal = 22.u), contentAlignment = Alignment.Center) {
-        T("✨  $text", 26, C.GoldSoft, FontWeight.Medium, Modifier.alpha(alpha.value), align = TextAlign.Center, maxLines = 2, font = Fonts.Quran)
+        T(if (big) "✨\n$text" else "✨  $text", if (big) 40 else 26, C.GoldSoft, FontWeight.Medium, Modifier.alpha(alpha.value), align = TextAlign.Center, maxLines = if (big) 5 else 2, font = Fonts.Quran)
     }
 }
 
@@ -173,6 +173,30 @@ fun LiveMatchesWidget(e: Engine, modifier: Modifier) {
                     T(m.away, 19, C.White, modifier = Modifier.weight(1f), maxLines = 1)
                     if (m.state == "in") T(m.status, 16, Color(0xFFFF5252), maxLines = 1)
                 }
+            }
+        }
+    }
+}
+
+// ───────────── بطاقة الطقس الطولية (مكان المكتبة سابقاً) ─────────────
+@Composable
+fun WeatherCard(e: Engine, modifier: Modifier) {
+    val lang = LocalLang.current
+    val w = e.weather
+    FocusBox(modifier, shape = RoundedCornerShape(26.u), bg = Color(0xF00A2350), focusBg = Color(0xFF123B7A), focusScale = 1.02f, onClick = { e.go(Screen.Weather) }) {
+        if (w == null) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T(if (e.weatherFailed) s("weather_none") else s("loading"), 28, C.GoldSoft, align = TextAlign.Center) }
+        } else {
+            Column(Modifier.fillMaxSize().padding(16.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                T(e.weatherPlace().name + " ▾", 30, C.White, FontWeight.Bold, maxLines = 1)
+                Spacer(Modifier.height(6.u))
+                T(weatherEmoji(w.code, w.isDay), 110)
+                T("${Math.round(w.temp)}°", 110, C.White, FontWeight.Bold)
+                T(weatherText(w.code, lang), 30, C.GoldSoft, maxLines = 1)
+                Spacer(Modifier.height(10.u))
+                T("↑${Math.round(w.hi)}°  ↓${Math.round(w.lo)}°", 28, C.White)
+                T("💧 ${w.humidity}%   💨 ${Math.round(w.wind)}", 26, C.White)
+                if (e.weatherFailed || !e.online) StaleLine(w.updated)
             }
         }
     }
