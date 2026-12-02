@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -176,22 +177,22 @@ private fun CatalogScreen(e: Engine, title: String, tabs: List<CTab>, key: Strin
                 if (sc?.kind == "search") { TextInput(query, { query = it }, s("search"), onSearch = { tick++ }); Spacer(Modifier.height(8.u)) }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when {
-                        loading -> T(s("loading"), 30, C.GoldSoft, Modifier.align(Alignment.Center))
-                        failed || (items.isEmpty() && sc?.kind != "search") -> T(if (sc?.kind == "fav" || sc?.kind == "recent") s("hub_empty_list") else s("hub_error"), 26, Color(0xFFB3D4FF), Modifier.align(Alignment.Center), align = TextAlign.Center)
+                        loading -> T(s("loading"), 30, C.GoldSoft, modifier = Modifier.align(Alignment.Center))
+                        failed || (items.isEmpty() && sc?.kind != "search") -> T(if (sc?.kind == "fav" || sc?.kind == "recent") s("hub_empty_list") else s("hub_error"), 26, Color(0xFFB3D4FF), modifier = Modifier.align(Alignment.Center), align = TextAlign.Center)
                         else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.u)) {
-                            itemsIndexed(items) { i, it ->
-                                FocusBox(Modifier.fillMaxWidth().height(112.u), shape = RoundedCornerShape(16.u), focusScale = 1.01f, onClick = { play(i) }, onLongClick = { toggleFav(it) }) {
+                            itemsIndexed(items) { i, pi ->
+                                FocusBox(Modifier.fillMaxWidth().height(112.u), shape = RoundedCornerShape(16.u), focusScale = 1.01f, onClick = { play(i) }, onLongClick = { toggleFav(pi) }) {
                                     Row(Modifier.fillMaxSize().padding(8.u), verticalAlignment = Alignment.CenterVertically) {
                                         Box(Modifier.width(150.u).fillMaxHeight().background(BLUE_BG, RoundedCornerShape(10.u)), contentAlignment = Alignment.Center) {
-                                            if (it.thumb.isNotEmpty()) RemoteImage(it.thumb, Modifier.fillMaxSize(), ContentScale.Crop) else T(if (it.kind == "live") "📡" else if (it.kind == "audio") "🎵" else "🎬", 44)
+                                            if (pi.thumb.isNotEmpty()) RemoteImage(pi.thumb, Modifier.fillMaxSize(), ContentScale.Crop) else T(if (pi.kind == "live") "📡" else if (pi.kind == "audio") "🎵" else "🎬", 44)
                                         }
                                         Spacer(Modifier.width(14.u))
                                         Column(Modifier.weight(1f)) {
-                                            T(it.title, 24, C.White, FontWeight.Bold, maxLines = 2)
-                                            if (it.sub.isNotBlank()) T(it.sub, 19, Color(0xFFB3D4FF), maxLines = 1)
-                                            T(it.source, 16, Color(0xAAFFFFFF), maxLines = 1)
+                                            T(pi.title, 24, C.White, FontWeight.Bold, maxLines = 2)
+                                            if (pi.sub.isNotBlank()) T(pi.sub, 19, Color(0xFFB3D4FF), maxLines = 1)
+                                            T(pi.source, 16, Color(0xAAFFFFFF), maxLines = 1)
                                         }
-                                        T(if (favs.any { f -> f.url == it.url }) "★" else "", 34, C.Gold)
+                                        T(if (favs.any { f -> f.url == pi.url }) "★" else "", 34, C.Gold)
                                     }
                                 }
                             }
@@ -273,7 +274,8 @@ fun BrowserScreen(e: Engine) {
         }
         Spacer(Modifier.height(16.u))
         androidx.compose.foundation.lazy.grid.LazyVerticalGrid(androidx.compose.foundation.lazy.grid.GridCells.Fixed(4), Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.u), verticalArrangement = Arrangement.spacedBy(14.u)) {
-            androidx.compose.foundation.lazy.grid.items(quick) { (n, u) ->
+            gridItems(quick) { pr -> val n = pr.first; val u = pr.second
+               
                 FocusBox(Modifier.height(120.u), shape = RoundedCornerShape(20.u), onClick = { go(u) }) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T("🌐 $n", 28, C.White, FontWeight.Bold, align = TextAlign.Center) }
                 }
