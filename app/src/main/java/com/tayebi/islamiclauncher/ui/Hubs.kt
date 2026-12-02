@@ -111,7 +111,7 @@ fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
             try {
                 ov = withContext(Dispatchers.IO) {
                     val q = URLEncoder.encode(sc.url, "UTF-8")
-                    val o = JSONObject(Http.get("https://api.openverse.org/v1/images/?q=$q&license_type=commercial&category=illustration&page_size=24&mature=false"))
+                    val o = JSONObject(Http.get("https://api.openverse.org/v1/images/?q=$q&license_type=commercial&category=illustration&page_size=20&mature=false"))
                     val a = o.getJSONArray("results")
                     List(a.length()) { i -> a.getJSONObject(i).let { r -> OvImg(r.optString("title"), r.getString("url"), r.optString("thumbnail", r.getString("url")), r.optString("creator", "—"), (r.optString("license") + " " + r.optString("license_version")).trim().uppercase(), r.optString("foreign_landing_url")) } }
                 }

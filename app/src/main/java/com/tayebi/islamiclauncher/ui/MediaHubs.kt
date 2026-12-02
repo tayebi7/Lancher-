@@ -50,7 +50,7 @@ private val BLUE_BG = Color(0xFF0E3A66)
 private fun readAsset(c: android.content.Context, name: String): String = try { c.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() } } catch (t: Throwable) { "" }
 
 private fun loadAudio(q: String, category: String): List<PlayItem> {
-    val o = JSONObject(Http.get("https://api.openverse.org/v1/audio/?q=" + URLEncoder.encode(q, "UTF-8") + "&category=music&page_size=24&mature=false", 20000))
+    val o = JSONObject(Http.get("https://api.openverse.org/v1/audio/?q=" + URLEncoder.encode(q, "UTF-8") + "&category=music&page_size=20&mature=false", 20000))
     val a = o.getJSONArray("results")
     val out = ArrayList<PlayItem>()
     for (i in 0 until a.length()) {
