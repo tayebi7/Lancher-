@@ -1,0 +1,29 @@
+name: probe-data
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Probe
+        run: |
+          mkdir out; cd out
+          curl -sL -m 60 https://iptv-org.github.io/iptv/categories/relax.m3u -o relax.m3u -w "relax %{http_code}\n" >> codes.txt
+          curl -sL -m 60 https://iptv-org.github.io/iptv/index.category.m3u -o cat.m3u -w "cat %{http_code}\n" >> codes.txt
+          grep -v '^#' relax.m3u | head -40 | while read u; do c=$(curl -sL -m 12 -o /tmp/b -w "%{http_code} %{content_type}" -r 0-2000 "$u"); echo "$c $u" >> relax_check.txt; done
+          for q in beethoven mozart bach chopin vivaldi "piano" violin oud qanun ney "andalusian" chaabi rai kabyle malouf "arabic classical" "symphony orchestra"; do
+            n=$(echo $q | tr ' ' '_'); curl -sL -m 30 "https://api.openverse.org/v1/audio/?q=$(echo $q | sed 's/ /+/g')&license_type=commercial&page_size=8" -o ov_$n.json -w "ov $q %{http_code}\n" >> codes.txt
+          done
+          for q in "relaxing nature" "rain thunder" "fireplace" "waterfall" "ocean waves" "starry sky timelapse"; do
+            n=$(echo $q | tr ' ' '_'); curl -sL -m 30 "https://archive.org/advancedsearch.php?q=$(echo $q | sed 's/ /+/g')+AND+mediatype%3Amovies+AND+licenseurl%3A*&fl%5B%5D=identifier&fl%5B%5D=title&fl%5B%5D=licenseurl&rows=6&output=json" -o ia_$n.json -w "ia $q %{http_code}\n" >> codes.txt
+          done
+          curl -sL -m 30 "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=nature+filetype:video&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime|size|extmetadata&format=json" -o commons_video.json -w "commons %{http_code}\n" >> codes.txt
+          curl -sL -m 30 "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=waterfall+filetype:video&gsrnamespace=6&gsrlimit=10&prop=imageinfo&iiprop=url|mime|size&format=json" -o commons_video2.json -w "commons2 %{http_code}\n" >> codes.txt
+          rm -f /tmp/b; ls -la > list.txt
+      - name: Publish
+        run: |
+          cd out; git init -q; git checkout -q -b data-probe
+          git config user.name ci; git config user.email ci@example.com
+          git add -A; git commit -qm probe
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-probe
