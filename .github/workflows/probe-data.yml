@@ -1,0 +1,28 @@
+name: probe
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        run: |
+          set +e
+          mkdir out; cd out
+          for n in 1 2 3 4 5 6 7 8 9; do
+            for base in "ar/tv$n" "dz-tif/tv$n"; do
+              curl -sL -m 30 -A "Mozilla/5.0 (Linux; Android 11) Chrome/120" -o "p_${n}.html" -w "$n $base %{http_code}\n" "https://www.entv.dz/$base" >> codes.txt
+              [ -s "p_${n}.html" ] && grep -aEo "(https?:)?//[^\"' <>()]*(m3u8|iframe|player|embed|stream|live|mpd)[^\"' <>()]*" "p_${n}.html" | sort -u >> "urls_${n}.txt"
+              [ -s "urls_${n}.txt" ] && break
+            done
+          done
+          curl -sL -m 30 -A "Mozilla/5.0" -o webtv.html "https://www.entv.dz/ar/webtv"
+          grep -aEo "(https?:)?//[^\"' <>()]*(m3u8|player|embed|stream|\.mpd)[^\"' <>()]*" webtv.html | sort -u > urls_webtv.txt
+          cat urls_*.txt | grep -aE "m3u8|mpd" | sort -u > m3u8_found.txt
+          while read u; do echo "$(curl -sL -m 20 -o /dev/null -w '%{http_code}' -A 'Mozilla/5.0' "$u") $u"; done < m3u8_found.txt > m3u8_check.txt
+      - name: publish
+        run: |
+          cd out; git init -q; git config user.email a@b.c; git config user.name bot
+          git checkout -q -b data-probe; git add -A; git commit -qm probe
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data-probe
