@@ -51,7 +51,8 @@ class TvKeyboardService : InputMethodService() {
         private val layouts = mapOf(
             "ar" to listOf("1234567890", "ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرىةوزظذ", "أإآ،؟.-/@"),
             "fr" to listOf("1234567890", "azertyuiop", "qsdfghjklm", "wxcvbnéèàç", "êôùîâ,?.-@"),
-            "en" to listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm-'", ".,?!@/_:;")
+            "en" to listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm-'", ".,?!@/_:;"),
+            "sym" to listOf("1234567890", "!@#$%^&*()", "-_=+[]{}\\|", "~`<>;:'\"€£", "،؟٪×÷/.,?")
         )
         private var lang = "ar"
         private var r = 1
@@ -74,7 +75,7 @@ class TvKeyboardService : InputMethodService() {
 
         fun press() {
             if (r == rows.size) when (ctrl[c]) {
-                "LANG" -> lang = when (lang) { "ar" -> "fr"; "fr" -> "en"; else -> "ar" }
+                "LANG" -> lang = when (lang) { "ar" -> "fr"; "fr" -> "en"; "en" -> "sym"; else -> "ar" }
                 "SPACE" -> svc.commit(" ")
                 "DEL" -> svc.sendDel()
                 else -> svc.enter()
@@ -108,7 +109,7 @@ class TvKeyboardService : InputMethodService() {
                 cv.drawRoundRect(rc, 14f, 14f, if (on) sel else key)
                 tp.color = if (on) Color.parseColor("#0A1A3C") else Color.WHITE
                 tp.textSize = rc.height() * 0.5f
-                val label = if (row == rows.size) when (ctrl[col]) { "LANG" -> lang.uppercase(); "SPACE" -> "␣"; "DEL" -> "⌫"; else -> "⏎" } else rows[row][col].toString()
+                val label = if (row == rows.size) when (ctrl[col]) { "LANG" -> if (lang == "sym") "#+=" else lang.uppercase(); "SPACE" -> "␣"; "DEL" -> "⌫"; else -> "⏎" } else rows[row][col].toString()
                 cv.drawText(label, rc.centerX(), rc.centerY() + tp.textSize * 0.35f, tp)
             }
         }
