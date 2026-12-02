@@ -335,9 +335,6 @@ private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channe
         ) {
             RemoteImage(ch.logo, Modifier.size(52.u), fallback = "📺")
             T(ch.name, 30, C.White, FontWeight.Bold, maxLines = 1)
-            Button(s("open_internal_browser"), Modifier.width(420.u), fr) {
-                e.ytChannel = com.tayebi.islamiclauncher.data.Channel(ch.name, "web:" + (if (isLive) "https://www.youtube.com/channel/$id/live" else "https://www.youtube.com/watch?v=$id"), ch.logo, "w")
-            }
         }
     }
 }

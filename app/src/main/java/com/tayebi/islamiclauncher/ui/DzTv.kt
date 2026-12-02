@@ -70,17 +70,7 @@ fun DzTvScreen(e: Engine) {
                         if (it0.thumb.isNotBlank()) RemoteImage(it0.thumb, Modifier.size(80.u)) else T("📺", 60)
                         Spacer(Modifier.height(8.u))
                         T(it0.title, 24, C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 2)
-                        T("▶ LIVE", 18, C.GoldSoft)
-                    }
-                }
-            }
-            gridItemsIndexed(DZ_CHANNELS) { _, ch ->
-                FocusBox(Modifier.height(190.u), shape = RoundedCornerShape(24.u), onClick = { e.ytChannel = ch }) {
-                    Column(Modifier.fillMaxSize().padding(14.u), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        T("📺", 60)
-                        Spacer(Modifier.height(8.u))
-                        T(ch.name, 24, C.White, FontWeight.Bold, align = TextAlign.Center, maxLines = 2)
-                        T("YouTube", 18, C.GoldSoft)
+                        T("▶", 22, C.GoldSoft)
                     }
                 }
             }
