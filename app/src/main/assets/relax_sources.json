@@ -10,7 +10,8 @@
   ],
   [
    "🌧 المطر",
-   "rain"
+   "heavy rain rainfall",
+   "\\b(rain|rainfall|raining|rainy|storm)\\b"
   ],
   [
    "🌲 الغابات",
@@ -68,7 +69,9 @@
   ],
   [
    "🌧 صوت المطر",
-   "rain"
+   "rain sounds",
+   "\\brain",
+   "sound_effect"
   ]
  ]
 }

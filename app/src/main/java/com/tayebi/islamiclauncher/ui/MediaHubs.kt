@@ -49,20 +49,26 @@ private val BLUE_BG = Color(0xFF0E3A66)
 // ───────────── جلب المحتوى الحقيقي ─────────────
 private fun readAsset(c: android.content.Context, name: String): String = try { c.assets.open(name).bufferedReader(Charsets.UTF_8).use { it.readText() } } catch (t: Throwable) { "" }
 
-private fun loadAudio(q: String, category: String): List<PlayItem> {
-    val o = JSONObject(Http.get("https://api.openverse.org/v1/audio/?q=" + URLEncoder.encode(q, "UTF-8") + "&category=music&page_size=20&mature=false", 20000))
+private fun loadAudio(arg: String, category: String): List<PlayItem> {
+    val pr = arg.split('\u0001'); val q = pr[0]
+    val must = pr.getOrNull(1)?.takeIf { it.isNotBlank() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
+    val cat = pr.getOrNull(2)?.takeIf { it.isNotBlank() } ?: "music"
+    val o = JSONObject(Http.get("https://api.openverse.org/v1/audio/?q=" + URLEncoder.encode(q, "UTF-8") + "&category=$cat&page_size=20&mature=false", 20000))
     val a = o.getJSONArray("results")
     val out = ArrayList<PlayItem>()
     for (i in 0 until a.length()) {
         val r = a.getJSONObject(i)
         val url = r.optString("url"); if (url.isBlank()) continue
+        if (must != null && !must.containsMatchIn(r.optString("title") + " " + r.optJSONArray("tags").toString())) continue
         val lic = (r.optString("license") + " " + r.optString("license_version")).trim().uppercase()
         out.add(PlayItem(r.optString("title").ifBlank { q }, url, r.optString("thumbnail", ""), "audio", sub = r.optString("creator", ""), source = "Openverse · $lic", category = category))
     }
     return out
 }
 
-private fun loadVideos(q: String, category: String): List<PlayItem> {
+private fun loadVideos(arg: String, category: String): List<PlayItem> {
+    val pr = arg.split('\u0001'); val q = pr[0]
+    val must = pr.getOrNull(1)?.takeIf { it.isNotBlank() }?.let { Regex(it, RegexOption.IGNORE_CASE) }
     val u = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=" + URLEncoder.encode("$q filetype:video", "UTF-8") +
         "&gsrnamespace=6&gsrlimit=30&prop=imageinfo&iiprop=url%7Cmime%7Csize%7Cextmetadata&iiurlwidth=480&format=json"
     val pages = JSONObject(Http.get(u, 20000)).optJSONObject("query")?.optJSONObject("pages") ?: return emptyList()
@@ -76,6 +82,8 @@ private fun loadVideos(q: String, category: String): List<PlayItem> {
         val lic = meta?.optJSONObject("LicenseShortName")?.optString("value") ?: ""
         val artist = (meta?.optJSONObject("Artist")?.optString("value") ?: "").replace(Regex("<[^>]+>"), "").trim()
         val title = p.optString("title").removePrefix("File:").substringBeforeLast(".")
+        val desc = (meta?.optJSONObject("ImageDescription")?.optString("value") ?: "").replace(Regex("<[^>]+>"), " ")
+        if (must != null && !must.containsMatchIn("$title $desc")) continue   // يستبعد النتائج غير المطابقة للموضوع
         out.add(PlayItem(title, url, ii.optString("thumburl", ""), "vod", sub = artist, source = "Wikimedia Commons · $lic", category = category))
     }
     return out
@@ -239,7 +247,7 @@ fun MusicScreen(e: Engine) {
 fun RelaxScreen(e: Engine) {
     val ctx = LocalContext.current
     val root = remember { try { JSONObject(readAsset(ctx, "relax_sources.json")) } catch (t: Throwable) { JSONObject() } }
-    fun list(k: String, kind: String): List<CSrc> { val a = root.optJSONArray(k) ?: return emptyList(); return List(a.length()) { i -> val p = a.getJSONArray(i); val l = p.getString(0); CSrc(l.substringAfter(' '), l.substringBefore(' '), kind, p.getString(1)) } }
+    fun list(k: String, kind: String): List<CSrc> { val a = root.optJSONArray(k) ?: return emptyList(); return List(a.length()) { i -> val p = a.getJSONArray(i); val l = p.getString(0); CSrc(l.substringAfter(' '), l.substringBefore(' '), kind, (1 until p.length()).joinToString("\u0001") { j -> p.getString(j) }) } }
     val tabs = listOf(
         CTab(tl3b("قنوات مباشرة", "Chaînes live", "Live channels"), "📡", listOf(CSrc("RELAX LIVE", "📡", "m3u"))),
         CTab(tl3b("مكتبة الفيديو", "Vidéothèque", "Video library"), "🌿", list("video", "cv")),
