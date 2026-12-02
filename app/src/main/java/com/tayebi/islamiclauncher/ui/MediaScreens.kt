@@ -342,13 +342,36 @@ private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channe
     }
 }
 
-/** عرض صفحة ويب رسمية داخل التطبيق (للجرائد والمواقع التي لا تقدّم RSS/API). الرجوع يغلقها. */
+/** متصفح مدمج بشكل Chrome: رجوع/تقدّم/تحديث/شريط عنوان/الرئيسية/إغلاق. */
 @Composable
 fun WebOverlay(e: Engine, title: String, url: String) {
-    val ctx = LocalContext.current
     val fr = remember { FocusRequester() }
+    var wv by remember { mutableStateOf<android.webkit.WebView?>(null) }
+    var addr by remember { mutableStateOf(url) }
+    var canBack by remember { mutableStateOf(false) }
+    var canFwd by remember { mutableStateOf(false) }
+    var progress by remember { mutableStateOf(0) }
+    fun go(u: String) {
+        val t = u.trim(); if (t.isEmpty()) return
+        val full = when {
+            t.startsWith("http://") || t.startsWith("https://") -> t
+            t.contains(".") && !t.contains(" ") -> "https://$t"
+            else -> "https://duckduckgo.com/?q=" + java.net.URLEncoder.encode(t, "UTF-8")
+        }
+        wv?.loadUrl(full)
+    }
     LaunchedEffect(url) { delay(500); runCatching { fr.requestFocus() } }
-    Box(Modifier.fillMaxSize().background(Color.White)) {
+    Column(Modifier.fillMaxSize().background(Color(0xFF101418))) {
+        Row(Modifier.fillMaxWidth().background(Color(0xFF1E252B)).padding(horizontal = 16.u, vertical = 8.u), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.u)) {
+            Button("◀", Modifier.width(90.u), fr) { wv?.let { if (it.canGoBack()) it.goBack() } }
+            Button("▶", Modifier.width(90.u)) { wv?.let { if (it.canGoForward()) it.goForward() } }
+            Button("⟳", Modifier.width(90.u)) { wv?.reload() }
+            Button("⌂", Modifier.width(90.u)) { wv?.loadUrl(url) }
+            TextInput(addr, { addr = it }, title, Modifier.weight(1f), onSearch = { go(addr) })
+            Button("→", Modifier.width(90.u)) { go(addr) }
+            Button("✕", Modifier.width(90.u)) { e.ytChannel = null }
+        }
+        if (progress in 1..99) Box(Modifier.fillMaxWidth(progress / 100f).height(4.u).background(C.Gold))
         AndroidView(factory = { c ->
             android.webkit.WebView(c).apply {
                 settings.javaScriptEnabled = true
@@ -356,22 +379,19 @@ fun WebOverlay(e: Engine, title: String, url: String) {
                 settings.loadWithOverviewMode = true
                 settings.useWideViewPort = true
                 settings.userAgentString = "Mozilla/5.0 (Linux; Android 11; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
-                webChromeClient = android.webkit.WebChromeClient()
-                webViewClient = android.webkit.WebViewClient()
+                webChromeClient = object : android.webkit.WebChromeClient() {
+                    override fun onProgressChanged(v: android.webkit.WebView, p: Int) { progress = p }
+                }
+                webViewClient = object : android.webkit.WebViewClient() {
+                    override fun doUpdateVisitedHistory(v: android.webkit.WebView, u: String?, isReload: Boolean) {
+                        if (u != null) addr = u
+                        canBack = v.canGoBack(); canFwd = v.canGoForward()
+                    }
+                }
                 isFocusable = true; isFocusableInTouchMode = true
                 loadUrl(url)
+                wv = this
             }
-        }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
-        Row(
-            Modifier.align(Alignment.BottomCenter).padding(bottom = 18.u).background(Color(0xDD000000), RoundedCornerShape(30.u)).padding(horizontal = 24.u, vertical = 8.u),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)
-        ) {
-            T(title, 26, C.White, FontWeight.Bold, Modifier.width(700.u), maxLines = 1)
-            Button(s("open_browser"), Modifier.width(380.u), fr) {
-                try { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)); e.ytChannel = null }
-                catch (t: Exception) { e.toast(e.t("error_generic")) }
-            }
-            Button("✕", Modifier.width(120.u)) { e.ytChannel = null }
-        }
+        }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White))
     }
 }

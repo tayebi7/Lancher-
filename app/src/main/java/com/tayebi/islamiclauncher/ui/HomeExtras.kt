@@ -135,8 +135,8 @@ fun QuoteLine(e: Engine, modifier: Modifier, big: Boolean = false) {
         }
     }
     val text = pool.getOrNull(idx % pool.size.coerceAtLeast(1)) ?: Motivation.FALLBACK[0]
-    Box(modifier.background(Color(0x990A2350), RoundedCornerShape(22.u)).border(1.u, C.Gold.copy(alpha = 0.4f), RoundedCornerShape(22.u)).padding(horizontal = 22.u), contentAlignment = Alignment.Center) {
-        T(if (big) "✨\n$text" else "✨  $text", if (big) 40 else 26, C.GoldSoft, FontWeight.Medium, Modifier.alpha(alpha.value), align = TextAlign.Center, maxLines = if (big) 5 else 2, font = Fonts.Quran)
+    Box(modifier.padding(horizontal = 22.u), contentAlignment = Alignment.Center) {
+        T(text, if (big) 40 else 26, C.GoldSoft, FontWeight.Medium, Modifier.alpha(alpha.value), align = TextAlign.Center, maxLines = if (big) 5 else 2, font = Fonts.Quran)
     }
 }
 

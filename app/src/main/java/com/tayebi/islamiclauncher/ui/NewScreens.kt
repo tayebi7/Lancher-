@@ -285,6 +285,11 @@ fun CurrencyScreen(e: Engine) {
     val c = e.currency
     val ar = LocalLang.current == "ar"
     val df = DecimalFormat("#,##0.00")
+    var par by remember { mutableStateOf<List<com.tayebi.islamiclauncher.data.ParallelNews>?>(null) }
+    var parFailed by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        try { par = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.tayebi.islamiclauncher.data.loadParallel() } } catch (t: Throwable) { parFailed = true }
+    }
     ScreenFrame(s("currency")) {
         val r = c.rates
         Row(horizontalArrangement = Arrangement.spacedBy(12.u), verticalAlignment = Alignment.CenterVertically) {
@@ -307,6 +312,21 @@ fun CurrencyScreen(e: Engine) {
                     }
                 }
                 item { T(s("currency_note"), 20, C.GoldSoft) }
+                item {
+                    Spacer(Modifier.height(10.u))
+                    T("💱 " + s("parallel_title"), 36, C.Gold, FontWeight.Bold)
+                    T(s("parallel_note"), 20, C.GoldSoft)
+                }
+                if (par == null) item { T(if (parFailed) s("no_data") else s("loading"), 26, C.GoldSoft) }
+                else items(par!!) { n ->
+                    FocusBox(Modifier.fillMaxWidth(), focusScale = 1f, onClick = { e.ytChannel = com.tayebi.islamiclauncher.data.Channel(n.title, "web:" + n.link, "", "w") }) {
+                        Column(Modifier.fillMaxWidth().padding(20.u)) {
+                            T(n.title, 28, C.White, FontWeight.Bold, maxLines = 2)
+                            T(n.excerpt, 22, C.GoldSoft, maxLines = 3)
+                            T(n.date + "  •  Awras · Dinar Plus  •  ↗", 20, C.Muted, maxLines = 1)
+                        }
+                    }
+                }
             }
         }
     }

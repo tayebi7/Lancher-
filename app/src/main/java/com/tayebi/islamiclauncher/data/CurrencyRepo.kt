@@ -7,6 +7,19 @@ import org.json.JSONObject
 import java.io.File
 
 data class Rate(val code: String, val dzdPerUnit: Double)
+data class ParallelNews(val title: String, val excerpt: String, val date: String, val link: String)
+
+/** آخر مقال عن أسعار السوق الموازية من أوراس (يستند إلى تطبيق «دينار بلس») — لا يوجد API رسمي مجاني لهذه الأسعار. */
+fun loadParallel(): List<ParallelNews> {
+    val u = "https://www.awras.com/wp-json/wp/v2/posts?search=" + java.net.URLEncoder.encode("السوق الموازية", "UTF-8") + "&per_page=5&_fields=date,link,title,excerpt"
+    val a = org.json.JSONArray(Http.get(u, 20000))
+    return List(a.length()) { i ->
+        val o = a.getJSONObject(i)
+        fun clean(x: String) = android.text.Html.fromHtml(x, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim()
+        ParallelNews(clean(o.getJSONObject("title").optString("rendered")), clean(o.getJSONObject("excerpt").optString("rendered")), o.optString("date").take(10), o.optString("link"))
+    }
+}
+
 data class Rates(val list: List<Rate>, val updatedUtc: String, val fetchedMs: Long)
 
 /** Reference exchange rates against the Algerian dinar (ExchangeRate-API open endpoint, cached). */

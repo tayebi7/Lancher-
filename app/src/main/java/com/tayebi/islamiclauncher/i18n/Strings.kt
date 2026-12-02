@@ -156,6 +156,8 @@ private val S: Map<String, Array<String>> = mapOf(
     "browser_go" to L("اذهب", "Aller", "Go"),
     "relax" to L("RELAX TV", "RELAX TV", "RELAX TV"),
     "music" to L("MUSIC WORLD", "MUSIC WORLD", "MUSIC WORLD"),
+    "parallel_title" to L("السوق الموازية (غير رسمية)", "Marché parallèle (non officiel)", "Parallel market (unofficial)"),
+    "parallel_note" to L("أحدث ما نشرته أوراس نقلاً عن تطبيق «دينار بلس» — أسعار تقريبية وتتغير يومياً، اضغط لفتح المقال", "Derniers articles d'Awras d'après l'appli « Dinar Plus » — taux indicatifs, appuyez pour ouvrir", "Latest Awras articles quoting the “Dinar Plus” app — indicative rates, press to open"),
     "library_sub" to L("القرآن والتفسير والحديث والأذكار", "Coran, tafsir, hadith, adhkar", "Quran, tafsir, hadith, adhkar"),
     "minute" to L("دقيقة", "minute", "minute"),
     "minutes" to L("دقائق", "minutes", "minutes"),

@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -62,7 +63,7 @@ fun AboutScreen(e: Engine) {
                         T("🇩🇿 Algeria  •  الجزائر", 30, C.White)
                         T(DEV_EMAIL, 30, C.Gold)
                         Spacer(Modifier.height(10.u))
-                        Button(s("whatsapp"), Modifier.width(520.u)) { openWhatsApp(ctx, e, clip) }
+                        T("WhatsApp: 00213558274605", 30, C.Gold, FontWeight.Medium)
                         Spacer(Modifier.height(8.u))
                         Button(s("contact"), Modifier.width(520.u)) {
                             try {
@@ -99,6 +100,13 @@ fun AboutScreen(e: Engine) {
                             T(p.value, 32, C.Gold, FontWeight.Bold)
                             p.note?.let { T(it, 22, Color(0xFFFFB4A9)) }
                         }
+                        if (p.name.startsWith("Binance")) {
+                            val qr = remember(p.value) { qrBitmap(p.value) }
+                            if (qr != null) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Image(qr, "QR USDT BSC", Modifier.size(200.u))
+                                T("USDT · BSC (BEP20)", 22, C.GoldSoft, FontWeight.Bold)
+                            }
+                        }
                         Spacer(Modifier.width(20.u))
                         T(s("copy"), 26, C.GoldSoft, FontWeight.Medium)
                     }
@@ -108,18 +116,8 @@ fun AboutScreen(e: Engine) {
     }
 }
 
-const val DEV_WHATSAPP = "213558274605"   // 00213558274605
-
-private fun openWhatsApp(ctx: android.content.Context, e: Engine, clip: androidx.compose.ui.platform.ClipboardManager) {
-    val uri = Uri.parse("https://wa.me/$DEV_WHATSAPP")
-    for (pkg in listOf("com.whatsapp", "com.whatsapp.w4b", null)) {
-        try {
-            val i = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            if (pkg != null) i.setPackage(pkg)
-            ctx.startActivity(i)
-            return
-        } catch (ex: Exception) { /* try next */ }
-    }
-    clip.setText(AnnotatedString("+$DEV_WHATSAPP"))
-    e.toast(e.t("whatsapp_missing") + "  +$DEV_WHATSAPP")
-}
+private fun qrBitmap(text: String, size: Int = 480): androidx.compose.ui.graphics.ImageBitmap? = try {
+    val m = com.google.zxing.qrcode.QRCodeWriter().encode(text, com.google.zxing.BarcodeFormat.QR_CODE, size, size, mapOf(com.google.zxing.EncodeHintType.MARGIN to 2))
+    val px = IntArray(size * size) { k -> if (m.get(k % size, k / size)) 0xFF000000.toInt() else 0xFFFFFFFF.toInt() }
+    android.graphics.Bitmap.createBitmap(px, size, size, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+} catch (t: Throwable) { null }

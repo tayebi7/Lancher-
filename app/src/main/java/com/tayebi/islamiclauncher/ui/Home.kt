@@ -286,17 +286,30 @@ fun WeatherChip(e: Engine) {
 }
 
 @Composable
-fun WeatherCard(e: Engine, modifier: Modifier = Modifier) {
+fun WeatherCard(e: Engine, modifier: Modifier = Modifier, compact: Boolean = false) {
     val lang = LocalLang.current
     val w = e.weather
     FocusBox(
         modifier,
         shape = RoundedCornerShape(30.u),
-        bg = Color(0xF00A2350),
-        focusBg = Color(0xFF123B7A),
+        bg = if (compact) Color.Transparent else Color(0xF00A2350),
+        focusBg = if (compact) Color(0x33FFFFFF) else Color(0xFF123B7A),
         focusScale = 1.02f,
         onClick = { e.go(Screen.Weather) }
     ) {
+      if (compact) {
+        Row(Modifier.fillMaxSize().padding(horizontal = 18.u), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.u)) {
+            if (w == null) T(if (e.weatherFailed) s("weather_none") else s("loading"), 24, C.GoldSoft, maxLines = 1)
+            else {
+                T(weatherEmoji(w.code, w.isDay), 56)
+                Column {
+                    T("${Math.round(w.temp)}°C", 44, C.White, FontWeight.Bold, maxLines = 1)
+                    T(e.weatherPlace().name + " · " + weatherText(w.code, lang), 20, C.White, maxLines = 1)
+                    T("💧 ${w.humidity}%  💨 ${Math.round(w.wind)}", 18, C.GoldSoft, maxLines = 1)
+                }
+            }
+        }
+      } else
         Column(Modifier.fillMaxSize().padding(24.u)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                 T(e.weatherPlace().name + "  ▾", 30, C.White, FontWeight.Medium, maxLines = 1)
@@ -416,7 +429,9 @@ fun HomeScreen(e: Engine) {
     Column(Modifier.fillMaxSize().padding(start = 34.u, end = 34.u, top = 56.u, bottom = 66.u)) {
         TopBar(e)
         Row(Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.u), horizontalArrangement = Arrangement.spacedBy(20.u)) {
-            WeatherCard(e, Modifier.weight(0.30f).fillMaxHeight())
+            Column(Modifier.weight(0.30f).fillMaxHeight()) {
+                WeatherCard(e, Modifier.fillMaxWidth().height(130.u), compact = true)
+            }
             Column(Modifier.weight(0.40f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.u), horizontalAlignment = Alignment.CenterHorizontally) {
                 QuoteLine(e, Modifier.fillMaxWidth().height(230.u), big = true)
                 Spacer(Modifier.weight(1f))
