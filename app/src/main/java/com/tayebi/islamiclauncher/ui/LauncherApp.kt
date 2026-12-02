@@ -60,6 +60,9 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
                         Screen.Women -> WomenScreen(e)
                         Screen.Kids -> KidsScreen(e)
                         Screen.DzTv -> DzTvScreen(e)
+                        Screen.Relax -> RelaxScreen(e)
+                        Screen.Music -> MusicScreen(e)
+                        Screen.Browser -> BrowserScreen(e)
                     }
                 }
             }
@@ -76,6 +79,7 @@ fun LauncherApp(e: Engine, activity: MainActivity?) {
             }
             e.news.reading?.let { NewsReaderDialog(e, it) }
             VideoOverlay(e)
+            UPlayerOverlay(e)
             IptvPlayerOverlay(e)
             AlarmRingOverlay(e)
             e.alertBanner?.let { msg ->

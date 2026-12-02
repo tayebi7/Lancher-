@@ -45,7 +45,7 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import kotlin.coroutines.resume
 
-enum class Screen { Home, Apps, Weather, Radio, Currency, Podcast, Cameras, Alarm, News, Favorites, Settings, About, Prayer, Quran, Hadith, Reciters, Names, Adhkar, Scores, Library, Tafsir, Languages, Background, Iptv, Women, Kids, DzTv }
+enum class Screen { Home, Apps, Weather, Radio, Currency, Podcast, Cameras, Alarm, News, Favorites, Settings, About, Prayer, Quran, Hadith, Reciters, Names, Adhkar, Scores, Library, Tafsir, Languages, Background, Iptv, Women, Kids, DzTv, Relax, Music, Browser }
 enum class CityTarget { Prayer, Weather }
 val SMARTTUBE = listOf("com.teamsmart.videomanager.tv", "com.liskovsoft.smarttubetv.beta")
 

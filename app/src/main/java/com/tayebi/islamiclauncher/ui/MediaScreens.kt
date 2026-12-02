@@ -47,6 +47,15 @@ private fun keepScreenOnOf(v: android.view.View) { v.keepScreenOn = true }
 @Composable
 fun VideoOverlay(e: Engine) {
     val ch = e.ytChannel ?: return
+    val isYt = ch.url.contains("youtu.be") || ch.url.contains("youtube.com")
+    if (!ch.url.startsWith("web:") && !ch.url.startsWith("live:") && !isYt) {
+        // روابط مباشرة (MP4/HLS/DASH/WebM…) → المشغل الداخلي الموحد
+        LaunchedEffect(ch.url) {
+            e.ytChannel = null
+            e.up.open(com.tayebi.islamiclauncher.PlayItem(ch.name, ch.url, ch.logo, if (ch.url.contains(".m3u8")) "live" else "vod"))
+        }
+        return
+    }
     YoutubeOverlay(e, ch)
 }
 
@@ -326,11 +335,8 @@ private fun YoutubeOverlay(e: Engine, ch: com.tayebi.islamiclauncher.data.Channe
         ) {
             RemoteImage(ch.logo, Modifier.size(52.u), fallback = "📺")
             T(ch.name, 30, C.White, FontWeight.Bold, maxLines = 1)
-            Button(s("open_youtube"), Modifier.width(380.u), fr) {
-                try {
-                    ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(if (isLive) "https://www.youtube.com/channel/$id/live" else "https://www.youtube.com/watch?v=$id")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                    e.ytChannel = null
-                } catch (t: Exception) { e.toast(e.t("error_generic")) }
+            Button(s("open_internal_browser"), Modifier.width(420.u), fr) {
+                e.ytChannel = com.tayebi.islamiclauncher.data.Channel(ch.name, "web:" + (if (isLive) "https://www.youtube.com/channel/$id/live" else "https://www.youtube.com/watch?v=$id"), ch.logo, "w")
             }
         }
     }

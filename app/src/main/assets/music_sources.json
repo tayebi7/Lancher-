@@ -1,0 +1,157 @@
+{
+ "source": "Openverse (api.openverse.org) — audio, categories=music, free licenses",
+ "tabs": [
+  {
+   "id": "west",
+   "ar": "الكلاسيكية الغربية",
+   "fr": "Classique occidental",
+   "en": "Western Classical",
+   "icon": "🎻",
+   "cats": [
+    [
+     "Beethoven",
+     "🎼",
+     "beethoven"
+    ],
+    [
+     "Mozart",
+     "🎼",
+     "mozart"
+    ],
+    [
+     "Bach",
+     "🎼",
+     "bach"
+    ],
+    [
+     "Chopin",
+     "🎹",
+     "chopin"
+    ],
+    [
+     "Vivaldi",
+     "🎻",
+     "vivaldi"
+    ],
+    [
+     "Piano",
+     "🎹",
+     "piano classical"
+    ],
+    [
+     "Violin",
+     "🎻",
+     "violin classical"
+    ],
+    [
+     "Symphony Orchestra",
+     "🎶",
+     "symphony orchestra"
+    ],
+    [
+     "Classical Instrumental",
+     "🎼",
+     "classical instrumental"
+    ]
+   ]
+  },
+  {
+   "id": "east",
+   "ar": "الكلاسيكية الشرقية",
+   "fr": "Classique oriental",
+   "en": "Eastern Classical",
+   "icon": "🪕",
+   "cats": [
+    [
+     "Arabic Classical / Oriental",
+     "🎶",
+     "oriental music"
+    ],
+    [
+     "Oud",
+     "🪕",
+     "oud"
+    ],
+    [
+     "Qanun",
+     "🎶",
+     "qanun"
+    ],
+    [
+     "Ney",
+     "🪈",
+     "ney flute"
+    ],
+    [
+     "Arabic Instrumental",
+     "🎶",
+     "arabic instrumental"
+    ],
+    [
+     "Tarab",
+     "🎤",
+     "tarab"
+    ],
+    [
+     "Maqamat",
+     "🎶",
+     "maqam"
+    ]
+   ]
+  },
+  {
+   "id": "dz",
+   "ar": "الموسيقى الجزائرية",
+   "fr": "Musique algérienne",
+   "en": "Algerian Music",
+   "icon": "🇩🇿",
+   "cats": [
+    [
+     "الجزائر / Algerian",
+     "🇩🇿",
+     "algerian"
+    ],
+    [
+     "الشعبي / Chaabi",
+     "🎶",
+     "chaabi"
+    ],
+    [
+     "الأندلسي / Andalusi",
+     "🎶",
+     "andalusi"
+    ],
+    [
+     "المالوف / Malouf",
+     "🎶",
+     "malouf"
+    ],
+    [
+     "الأمازيغي / Berber",
+     "🎶",
+     "berber"
+    ],
+    [
+     "الطوارق / Tuareg",
+     "🏜",
+     "tuareg"
+    ],
+    [
+     "قناوة / Gnawa",
+     "🥁",
+     "gnawa"
+    ],
+    [
+     "الراي / Raï",
+     "🎤",
+     "rai music"
+    ],
+    [
+     "القبائلي / Kabyle",
+     "🎶",
+     "kabyle music"
+    ]
+   ]
+  }
+ ]
+}
