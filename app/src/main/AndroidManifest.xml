@@ -33,6 +33,7 @@
         </intent>
     </queries>
 
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
         android:name=".App"
         android:usesCleartextTraffic="true"
@@ -79,6 +80,10 @@
             <meta-data android:name="android.view.im" android:resource="@xml/method" />
         </service>
 
+        <activity
+            android:name=".MicPermissionActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".CrashActivity"
             android:exported="false"
