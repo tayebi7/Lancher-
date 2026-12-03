@@ -74,7 +74,7 @@ private val KID_FILTERS = listOf(
 )
 
 @Composable
-fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
+fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String, parentBack: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val sp = remember { ctx.getSharedPreferences("islamic_launcher", android.content.Context.MODE_PRIVATE) }
     var tab by remember { mutableIntStateOf(sp.getInt(prefKey, 0).coerceIn(0, tabs.size - 1)) }
@@ -94,7 +94,7 @@ fun HubScreen(e: Engine, title: String, tabs: List<HubTab>, prefKey: String) {
         onDispose { runCatching { t?.stop(); t?.shutdown() } }
     }
     DisposableEffect(viewer) {
-        e.backHook = { if (viewer >= 0) { viewer = -1; zoom = false; true } else false }
+        e.backHook = { if (viewer >= 0) { viewer = -1; zoom = false; true } else if (parentBack != null) { parentBack(); true } else false }
         onDispose { e.backHook = null }
     }
     val cur = tabs[tab]
@@ -365,7 +365,7 @@ fun WomenScreen(e: Engine) {
 
 // ───────────── عالم الطفل (KIDS HUB) ─────────────
 @Composable
-fun KidsScreen(e: Engine) {
+fun KidsHub(e: Engine, pick: List<Int>, prefKey: String, parentBack: () -> Unit) {
     val tabs = listOf(
         HubTab(tl3("الأغاني", "Chansons", "Songs"), "🎵", listOf(
             Src("Super Simple Songs", "▶", "feed", "https://www.youtube.com/feeds/videos.xml?user=SuperSimpleSongs"),
@@ -405,7 +405,7 @@ fun KidsScreen(e: Engine) {
         )),
         HubTab(tl3("طبخ الأطفال", "Cuisine", "Cooking"), "🍳", listOf(Src("fifi.cooking Kids", "🍳", "kidsrecipes")))
     )
-    HubScreen(e, "🧸 " + s("kids"), tabs, "kids_tab")
+    HubScreen(e, "🧸 " + s("kids"), pick.map { tabs[it] }, prefKey, parentBack)
 }
 
 @Composable
