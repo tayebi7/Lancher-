@@ -11,16 +11,22 @@ android {
         applicationId = "com.tayebi.islamiclauncher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 3) + 100
         versionName = "2.1.0"
         ndk { abiFilters += if (project.hasProperty("emu")) listOf("x86") else listOf("armeabi-v7a", "arm64-v8a") }
     }
 
+    signingConfigs {
+        // مفتاح ثابت ومفتوح (المشروع مفتوح المصدر): يضمن أن كل نسخة تُثبَّت فوق السابقة دون خطأ تعارض التوقيع.
+        create("open") {
+            storeFile = file("release-open.jks"); storePassword = "android"; keyAlias = "launcher"; keyPassword = "android"
+        }
+    }
     buildTypes {
         release {
             isMinifyEnabled = false
             // Signed with the debug key so the APK installs directly (sideload) on any TV box.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("open")
         }
     }
     compileOptions {
