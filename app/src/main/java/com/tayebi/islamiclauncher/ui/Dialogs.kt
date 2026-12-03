@@ -132,7 +132,9 @@ fun OnScreenKeyboard(value: String, onValue: (String) -> Unit, hint: String, onD
     val first = remember { FocusRequester() }
     fun set(t: String) { text = t; onValue(t) }
     var sym by remember { mutableStateOf(false) }
+    var shift by remember { mutableStateOf(false) }
     val rows = if (sym) KB_SYM else when (layout) { "fr" -> KB_FR; "en" -> KB_EN; else -> KB_AR }
+    fun cap(ch: Char): String = if (shift && !sym && layout != "ar") ch.toString().uppercase() else ch.toString()
     DialogShell(hint, onDone, width = 1500) {
         Box(Modifier.fillMaxWidth().height(80.u).background(Color(0x66000000), RoundedCornerShape(16.u)).border(2.u, C.Gold, RoundedCornerShape(16.u)).padding(horizontal = 24.u), contentAlignment = Alignment.CenterStart) {
             T(if (text.isEmpty()) hint else text + "▏", 34, if (text.isEmpty()) C.Muted else C.White, maxLines = 1)
@@ -141,8 +143,8 @@ fun OnScreenKeyboard(value: String, onValue: (String) -> Unit, hint: String, onD
         rows.forEachIndexed { ri, row ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.u), horizontalArrangement = Arrangement.spacedBy(8.u, Alignment.CenterHorizontally)) {
                 row.forEachIndexed { ci, ch ->
-                    FocusBox(Modifier.width(100.u).height(78.u).let { if (ri == 0 && ci == 0) it.focusRequesterCompat(first) else it }, shape = RoundedCornerShape(14.u), onClick = { set(text + ch) }) {
-                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T(ch.toString(), 36, C.White, FontWeight.Bold) }
+                    FocusBox(Modifier.width(100.u).height(78.u).let { if (ri == 0 && ci == 0) it.focusRequesterCompat(first) else it }, shape = RoundedCornerShape(14.u), onClick = { set(text + cap(ch)); if (shift) shift = false }) {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T(cap(ch), 36, C.White, FontWeight.Bold) }
                     }
                 }
                 if (ri == 3) FocusBox(Modifier.width(100.u).height(78.u), shape = RoundedCornerShape(14.u), onClick = { set(text.dropLast(1)) }) {
@@ -152,6 +154,7 @@ fun OnScreenKeyboard(value: String, onValue: (String) -> Unit, hint: String, onD
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.u), horizontalArrangement = Arrangement.spacedBy(10.u)) {
             Button(when (layout) { "ar" -> "FR"; "fr" -> "EN"; else -> "عربي" }, Modifier.width(170.u)) { layout = when (layout) { "ar" -> "fr"; "fr" -> "en"; else -> "ar" } }
+            if (layout != "ar" && !sym) Button(if (shift) "⇧●" else "⇧", Modifier.width(130.u)) { shift = !shift }
             Button(if (sym) "ABC" else "#+=", Modifier.width(150.u)) { sym = !sym }
             Button("␣", Modifier.weight(1f)) { set(text + " ") }
             Button("🗑", Modifier.width(150.u)) { set("") }

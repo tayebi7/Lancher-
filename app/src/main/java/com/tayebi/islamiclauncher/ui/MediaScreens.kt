@@ -386,6 +386,20 @@ fun WebOverlay(e: Engine, title: String, url: String) {
                     }
                 }
                 isFocusable = true; isFocusableInTouchMode = true
+                // تمرير الصفحة بأسهم الريموت: أعلى/أسفل ينزلق، وعند الحافة يعود التركيز لشريط الأدوات
+                setOnKeyListener { v, code, ev ->
+                    val w = v as android.webkit.WebView
+                    val step = (w.height * 0.35f).toInt()
+                    when (code) {
+                        android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.KEYCODE_PAGE_DOWN, android.view.KeyEvent.KEYCODE_CHANNEL_DOWN ->
+                            if (w.canScrollVertically(1)) { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(0, step); true } else code != android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                        android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_PAGE_UP, android.view.KeyEvent.KEYCODE_CHANNEL_UP ->
+                            if (w.canScrollVertically(-1)) { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(0, -step); true } else false
+                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(step, 0); w.canScrollHorizontally(1) }
+                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(-step, 0); w.canScrollHorizontally(-1) }
+                        else -> false
+                    }
+                }
                 loadUrl(url)
                 wv = this
             }

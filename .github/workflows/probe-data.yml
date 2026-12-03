@@ -10,18 +10,19 @@ jobs:
         run: |
           set +e
           mkdir out; cd out
-          for c in kids animation; do curl -sL -m 60 -o "cat_$c.m3u" "https://iptv-org.github.io/iptv/categories/$c.m3u"; done
-          for l in ara fra eng; do curl -sL -m 60 -o "lang_$l.m3u" "https://iptv-org.github.io/iptv/languages/$l.m3u"; done
-          curl -sL -m 60 -o channels.json "https://iptv-org.github.io/api/channels.json"
-          curl -sL -m 60 -o feeds.json "https://iptv-org.github.io/api/feeds.json"
-          curl -sL -m 90 -o streams.json "https://iptv-org.github.io/api/streams.json"
-          ia() { curl -sL -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$2" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=language" --data-urlencode "fl[]=downloads" --data-urlencode "rows=40" --data-urlencode "sort[]=downloads desc" --data-urlencode "output=json" -o "$1.json"; }
-          ia ia_ar_cartoon 'mediatype:movies AND (language:ara OR language:Arabic) AND (subject:cartoon OR subject:animation OR subject:كرتون OR subject:أطفال)'
-          ia ia_fr_cartoon 'mediatype:movies AND (language:fre OR language:fra OR language:French) AND (subject:cartoon OR subject:animation OR subject:dessin)'
-          ia ia_en_cartoon 'mediatype:movies AND language:eng AND collection:(animationandcartoons) AND licenseurl:*'
-          ia ia_ar_story 'mediatype:audio AND (language:ara OR language:Arabic) AND (subject:stories OR subject:قصص OR subject:children)'
-          ia ia_en_pd 'collection:classic_cartoons AND mediatype:movies'
-          ia ia_ar_books 'mediatype:movies AND (language:ara OR language:Arabic) AND subject:educational'
+          ia() { curl -sL -m 60 -G "https://archive.org/advancedsearch.php" --data-urlencode "q=$2" --data-urlencode "fl[]=identifier" --data-urlencode "fl[]=title" --data-urlencode "fl[]=language" --data-urlencode "fl[]=downloads" --data-urlencode "rows=30" --data-urlencode "sort[]=downloads desc" --data-urlencode "output=json" -o "$1.json"; }
+          ia s_en_audio 'collection:librivoxaudio AND subject:(children) AND language:eng'
+          ia s_fr_audio 'collection:librivoxaudio AND (subject:(contes) OR subject:(enfants)) AND language:fre'
+          ia s_ar_audio 'mediatype:audio AND language:ara AND (subject:(قصص الأطفال) OR title:(قصص أطفال) OR title:(حكايات))'
+          ia l_en_video 'mediatype:movies AND language:eng AND (title:(alphabet) OR title:(learn colors) OR title:(numbers for kids)) AND NOT collection:(movies_unsorted)'
+          ia l_fr_video 'mediatype:movies AND language:fre AND (title:(alphabet) OR title:(apprendre) OR title:(comptines))'
+          ia l_ar_video 'mediatype:movies AND language:ara AND (title:(حروف) OR title:(الحروف) OR title:(تعليم) OR title:(اناشيد) OR title:(أناشيد))'
+          for id in Abo_mlo7_10 popeye_patriotic_popeye LeRomanDeRenard_1930 LesOeufsDePaques BettyBoopCartoons; do curl -sL -m 60 -o "meta_$id.json" "https://archive.org/metadata/$id"; done
+          for id in Abo_mlo7_10 popeye_patriotic_popeye; do f=$(python3 -c "
+import json,sys
+d=json.load(open('meta_$id.json'))
+fs=[x['name'] for x in d.get('files',[]) if x['name'].lower().endswith(('.mp4','.ogv','.mkv'))]
+print(fs[0] if fs else '')"); echo "$id $f $(curl -sIL -m 30 -o /dev/null -w '%{http_code} %{content_type}' "https://archive.org/download/$id/$f")" >> dl_check.txt; done
       - name: publish
         run: |
           cd out; ls -la > ls.txt; git init -q; git config user.email a@b.c; git config user.name bot
