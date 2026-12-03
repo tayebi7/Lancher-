@@ -1,0 +1,9 @@
+total 1028
+drwxr-xr-x 2 runner runner   4096 Dec  3 21:44 .
+drwxr-xr-x 3 runner runner   4096 Dec  3 21:44 ..
+-rw-r--r-- 1 runner runner  45235 Dec  3 21:44 cat_animation.m3u
+-rw-r--r-- 1 runner runner 112258 Dec  3 21:44 cat_kids.m3u
+-rw-r--r-- 1 runner runner  76082 Dec  3 21:44 lang_ara.m3u
+-rw-r--r-- 1 runner runner 682216 Dec  3 21:44 lang_eng.m3u
+-rw-r--r-- 1 runner runner 116428 Dec  3 21:44 lang_fra.m3u
+-rw-r--r-- 1 runner runner      0 Dec  3 21:44 ls.txt
