@@ -236,6 +236,7 @@ private fun KidsArchive(e: Engine, title: String, list: List<KidVid>) {
     var busy by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val items = list.filter { it.lang == lang }
+    val unavailable = kl("هذا المحتوى غير متاح الآن", "Contenu indisponible", "This item is unavailable right now")
     ScreenFrame(title) {
         LangRow(lang) { lang = it }
         Spacer(Modifier.height(12.u))
@@ -247,7 +248,7 @@ private fun KidsArchive(e: Engine, title: String, list: List<KidVid>) {
                         busy = v.title
                         val r = try { resolveArchive(v) } catch (_: Throwable) { emptyList() }
                         busy = ""
-                        if (r.isEmpty()) e.toast(kl("هذا المحتوى غير متاح الآن", "Contenu indisponible", "This item is unavailable right now")) else e.up.open(r, 0)
+                        if (r.isEmpty()) e.toast(unavailable) else e.up.open(r, 0)
                     }
                 }) { _ ->
                     Row(Modifier.fillMaxSize().padding(14.u), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.u)) {
