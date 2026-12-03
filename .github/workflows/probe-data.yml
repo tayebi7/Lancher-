@@ -18,11 +18,7 @@ jobs:
           ia l_fr_video 'mediatype:movies AND language:fre AND (title:(alphabet) OR title:(apprendre) OR title:(comptines))'
           ia l_ar_video 'mediatype:movies AND language:ara AND (title:(حروف) OR title:(الحروف) OR title:(تعليم) OR title:(اناشيد) OR title:(أناشيد))'
           for id in Abo_mlo7_10 popeye_patriotic_popeye LeRomanDeRenard_1930 LesOeufsDePaques BettyBoopCartoons; do curl -sL -m 60 -o "meta_$id.json" "https://archive.org/metadata/$id"; done
-          for id in Abo_mlo7_10 popeye_patriotic_popeye; do f=$(python3 -c "
-import json,sys
-d=json.load(open('meta_$id.json'))
-fs=[x['name'] for x in d.get('files',[]) if x['name'].lower().endswith(('.mp4','.ogv','.mkv'))]
-print(fs[0] if fs else '')"); echo "$id $f $(curl -sIL -m 30 -o /dev/null -w '%{http_code} %{content_type}' "https://archive.org/download/$id/$f")" >> dl_check.txt; done
+          for id in Abo_mlo7_10 popeye_patriotic_popeye; do f=$(jq -r '[.files[]|select(.name|test("\\.(mp4|ogv)$"))][0].name' "meta_$id.json"); echo "$id $f $(curl -sIL -m 30 -o /dev/null -w '%{http_code} %{content_type}' "https://archive.org/download/$id/$f")" >> dl_check.txt; done
       - name: publish
         run: |
           cd out; ls -la > ls.txt; git init -q; git config user.email a@b.c; git config user.name bot
