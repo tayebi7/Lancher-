@@ -17,6 +17,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -348,6 +356,16 @@ fun WebOverlay(e: Engine, title: String, url: String) {
     var canBack by remember { mutableStateOf(false) }
     var canFwd by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0) }
+    var px by remember { mutableFloatStateOf(400f) }
+    var py by remember { mutableFloatStateOf(300f) }
+    var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    var pf by remember { mutableStateOf(false) }
+    val pfr = remember { FocusRequester() }
+    DisposableEffect(Unit) {
+        val prev = e.backHook
+        e.backHook = { val w = wv; if (w != null && w.canGoBack()) { w.goBack(); true } else false }
+        onDispose { e.backHook = prev }
+    }
     fun go(u: String) {
         val t = u.trim(); if (t.isEmpty()) return
         val full = when {
@@ -357,7 +375,7 @@ fun WebOverlay(e: Engine, title: String, url: String) {
         }
         wv?.loadUrl(full)
     }
-    LaunchedEffect(url) { delay(500); runCatching { fr.requestFocus() } }
+    LaunchedEffect(url) { delay(500); runCatching { pfr.requestFocus() } }
     Column(Modifier.fillMaxSize().background(Color(0xFF101418))) {
         Row(Modifier.fillMaxWidth().background(Color(0xFF1E252B)).padding(horizontal = 16.u, vertical = 8.u), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.u)) {
             Button("◀", Modifier.width(90.u), fr) { wv?.let { if (it.canGoBack()) it.goBack() } }
@@ -369,40 +387,69 @@ fun WebOverlay(e: Engine, title: String, url: String) {
             Button("✕", Modifier.width(90.u)) { e.ytChannel = null }
         }
         if (progress in 1..99) Box(Modifier.fillMaxWidth(progress / 100f).height(4.u).background(C.Gold))
-        AndroidView(factory = { c ->
-            android.webkit.WebView(c).apply {
-                settings.javaScriptEnabled = true
-                settings.domStorageEnabled = true
-                settings.loadWithOverviewMode = true
-                settings.useWideViewPort = true
-                settings.userAgentString = "Mozilla/5.0 (Linux; Android 11; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
-                webChromeClient = object : android.webkit.WebChromeClient() {
-                    override fun onProgressChanged(v: android.webkit.WebView, p: Int) { progress = p }
-                }
-                webViewClient = object : android.webkit.WebViewClient() {
-                    override fun doUpdateVisitedHistory(v: android.webkit.WebView, u: String?, isReload: Boolean) {
-                        if (u != null) addr = u
-                        canBack = v.canGoBack(); canFwd = v.canGoForward()
+        Box(Modifier.fillMaxWidth().weight(1f).background(Color.White)) {
+            AndroidView(factory = { c ->
+                android.webkit.WebView(c).apply {
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.loadWithOverviewMode = true
+                    settings.useWideViewPort = true
+                    settings.userAgentString = "Mozilla/5.0 (Linux; Android 11; TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+                    webChromeClient = object : android.webkit.WebChromeClient() {
+                        override fun onProgressChanged(v: android.webkit.WebView, p: Int) { progress = p }
                     }
-                }
-                isFocusable = true; isFocusableInTouchMode = true
-                // تمرير الصفحة بأسهم الريموت: أعلى/أسفل ينزلق، وعند الحافة يعود التركيز لشريط الأدوات
-                setOnKeyListener { v, code, ev ->
-                    val w = v as android.webkit.WebView
-                    val step = (w.height * 0.35f).toInt()
-                    when (code) {
-                        android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.KEYCODE_PAGE_DOWN, android.view.KeyEvent.KEYCODE_CHANNEL_DOWN ->
-                            if (w.canScrollVertically(1)) { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(0, step); true } else code != android.view.KeyEvent.KEYCODE_DPAD_DOWN
-                        android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_PAGE_UP, android.view.KeyEvent.KEYCODE_CHANNEL_UP ->
-                            if (w.canScrollVertically(-1)) { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(0, -step); true } else false
-                        android.view.KeyEvent.KEYCODE_DPAD_RIGHT -> { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(step, 0); w.canScrollHorizontally(1) }
-                        android.view.KeyEvent.KEYCODE_DPAD_LEFT -> { if (ev.action == android.view.KeyEvent.ACTION_DOWN) w.scrollBy(-step, 0); w.canScrollHorizontally(-1) }
-                        else -> false
+                    webViewClient = object : android.webkit.WebViewClient() {
+                        override fun doUpdateVisitedHistory(v: android.webkit.WebView, u: String?, isReload: Boolean) {
+                            if (u != null) addr = u
+                            canBack = v.canGoBack(); canFwd = v.canGoForward()
+                        }
                     }
+                    isFocusable = false; isFocusableInTouchMode = false   // التحكم كله عبر المؤشر أدناه
+                    loadUrl(url)
+                    wv = this
                 }
-                loadUrl(url)
-                wv = this
+            }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxSize())
+            // مؤشر ماوس افتراضي: الأسهم تحرّك المؤشر، وعند حافة الشاشة تُمرَّر الصفحة، وOK = نقر
+            Box(
+                Modifier.fillMaxSize().onSizeChanged { box = it }.focusRequester(pfr).onFocusChanged { pf = it.isFocused }.focusable()
+                    .onPreviewKeyEvent { ev ->
+                        val w = wv ?: return@onPreviewKeyEvent false
+                        val scrollStep = (box.height * 0.4f).toInt().coerceAtLeast(200)
+                        val k = ev.key
+                        if (k == Key.DirectionCenter || k == Key.Enter) {
+                            if (ev.type == KeyEventType.KeyDown && ev.nativeKeyEvent.repeatCount == 0) {
+                                val t = android.os.SystemClock.uptimeMillis()
+                                w.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, android.view.MotionEvent.ACTION_DOWN, px, py, 0))
+                                w.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t + 80, android.view.MotionEvent.ACTION_UP, px, py, 0))
+                            }
+                            return@onPreviewKeyEvent true
+                        }
+                        if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent k in listOf(Key.DirectionLeft, Key.DirectionRight, Key.DirectionUp, Key.DirectionDown, Key.PageUp, Key.PageDown)
+                        val step = 30f + minOf(ev.nativeKeyEvent.repeatCount, 12) * 8f
+                        when (k) {
+                            Key.DirectionLeft -> { px = (px - step).coerceAtLeast(0f); true }
+                            Key.DirectionRight -> { px = (px + step).coerceAtMost(box.width.toFloat()); true }
+                            Key.DirectionUp -> {
+                                if (py - step > 0f) { py -= step; true }
+                                else if (w.canScrollVertically(-1)) { w.scrollBy(0, -scrollStep); true }
+                                else { py = 0f; false }   // أعلى الصفحة: ينتقل التركيز إلى شريط الأدوات
+                            }
+                            Key.DirectionDown -> {
+                                if (py + step < box.height) { py += step; true }
+                                else { if (w.canScrollVertically(1)) w.scrollBy(0, scrollStep); py = box.height.toFloat(); true }
+                            }
+                            Key.PageDown, Key.ChannelDown -> { w.scrollBy(0, scrollStep * 2); true }
+                            Key.PageUp, Key.ChannelUp -> { w.scrollBy(0, -scrollStep * 2); true }
+                            else -> false
+                        }
+                    }
+            ) {
+                if (pf) androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    drawCircle(Color(0xAAD4AF37), 22f, androidx.compose.ui.geometry.Offset(px, py))
+                    drawCircle(Color(0xFF101418), 22f, androidx.compose.ui.geometry.Offset(px, py), style = androidx.compose.ui.graphics.drawscope.Stroke(4f))
+                    drawCircle(Color.White, 5f, androidx.compose.ui.geometry.Offset(px, py))
+                }
             }
-        }, onRelease = { it.destroy() }, modifier = Modifier.fillMaxWidth().weight(1f).background(Color.White))
+        }
     }
 }
