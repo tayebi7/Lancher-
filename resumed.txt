@@ -1,0 +1,2 @@
+    mResumedActivity: ActivityRecord{d883e08 u0 com.tayebi.islamiclauncher/.MainActivity t5}
+  ResumedActivity: ActivityRecord{d883e08 u0 com.tayebi.islamiclauncher/.MainActivity t5}
